@@ -130,7 +130,37 @@ The daemon has one kill state with a reason:
 While killed, every command is refused with `killed`. Pressing the hotkey again does
 **not** resume. Only an authenticated client's `resume` clears the kill state.
 
-## 7. Versioning
+## 7. Edge cases (as implemented and tested)
+
+- **`bad_message` vs `action_not_allowed`:** malformed input (wrong JSON types, `true`
+  where a number is expected, unknown or missing fields) is `bad_message`. Well-formed
+  input that is not on the allow-list (unknown kind or key, combo rules, deny-list,
+  out-of-range values) is `action_not_allowed`.
+- **Order of checks for a command:** envelope, rate limit, allow-list, kill switch, then the
+  input sink. Rejected-by-rate-limit commands do not count towards the limit.
+- **Before `hello`:** a valid non-`hello` message gets `unauthorized` (close 4401). Non-JSON
+  or a malformed `hello` gets `bad_message`, but the 5-second deadline still applies. A
+  second `hello` on a paired connection is `bad_message`.
+- **`hello` checks** run in the order lockout, version, token. A missing token counts as a
+  failed attempt; a wrong version does not.
+- **`reason`** is `null` when not killed. Killing while already killed keeps the first reason
+  and sends no new `status`.
+- **`kill` and `resume`** always get a `status` reply. Changes from elsewhere (the hotkey) are
+  pushed to the paired client.
+- **Replacement is not a disconnect:** the kill state is unchanged and shown in the new
+  client's `welcome`.
+- **`welcome.platform`** is `windows`, `macos` or `linux`.
+- **Matching:** Host and Origin compare case-insensitively; a trailing `/` on the Origin is
+  ignored; repeated Host or Origin headers are refused; a Host without a port is refused;
+  whitespace, dashes and case in the token are ignored.
+- **Close reasons** carry the error code as text (for example 4401 `unauthorized`).
+- **Platform limits:** `f13`–`f24` do not exist on every system (the daemon answers
+  `sink_error`). The global hotkey may be unavailable on Wayland or headless Linux; the
+  daemon warns and keeps running, and Studio's kill switch still works.
+- **Logs:** the token is never logged, even with `--verbose` (the WebSocket library's frame
+  logging is kept at INFO).
+
+## 8. Versioning
 
 `hello.v` and `welcome.v` carry the protocol version (1). A breaking change raises it; the
 daemon refuses versions it does not speak with `unsupported_version`.

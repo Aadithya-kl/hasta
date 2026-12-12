@@ -308,10 +308,15 @@ recogniser. For `wrist-palm-v1`:
 
 - **Static:** `d` is the root-mean-square distance (in palm units, with `z` weighted by
   0.5 because MediaPipe depth is noisy) between the live hand shape and the nearest
-  template of the gesture. `confidence = exp(−(d / 0.35)²)`.
-- **Dynamic:** the live movement and each template are resampled to 32 points; the wrist
-  path is scaled to a unit bounding box; `c` is the length-normalised dynamic time
-  warping cost to the nearest template. `confidence = exp(−(c / 0.3)²)`.
+  template of the gesture. `confidence = exp(−(d / 0.5)²)`, so a distance of 0.3 palm
+  units gives 70 %. (σ = 0.5 was chosen from measurements in `packages/core`: the same
+  pose under realistic variation is 0.1–0.37 palm units away, different poses 0.4–2.)
+- **Dynamic:** the live movement and each template are resampled to 32 points evenly
+  spaced in time; the wrist path (x, y only) is moved to start at 0 and divided by the
+  longer side of its bounding box. The cost of matching point `i` to point `j` is the
+  Euclidean distance between the two path points plus 0.15 × the static distance `d`
+  between their hand shapes. `c` is the dynamic time warping cost (Sakoe-Chiba band of
+  30 %) divided by 32. `confidence = exp(−(c / 0.3)²)`.
   A movement must also travel at least `1.5 × settings.gestureSize` palm units before it
   is considered at all.
 
