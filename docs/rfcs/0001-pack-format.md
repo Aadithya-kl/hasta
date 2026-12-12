@@ -276,9 +276,10 @@ coordinates in the selfie view**:
   picture, so a "swipe left" means the same thing to everyone.
 - **Isotropic:** `x` and `z` are then multiplied by the image aspect ratio (width ÷ height)
   and `y` is unchanged, so one unit has the same length on every axis.
-- **Anatomical hand:** the tracker reports the person's real left or right hand.
-  MediaPipe labels hands as if the input were already mirrored; Hasta feeds it the raw
-  camera image, so the anatomical hand is the opposite of MediaPipe's label.
+- **Anatomical hand:** the tracker reports the person's real left or right hand. Hasta
+  feeds MediaPipe Tasks the raw (unmirrored) camera image, for which its handedness label
+  already names the person's real hand. (Older MediaPipe Hands documentation assumed
+  mirrored input and said the opposite; do not mirror the image before detection.)
 
 In this view a right hand held up with the palm towards the camera has its thumb on the
 left of the picture.

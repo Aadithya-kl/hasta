@@ -1,0 +1,26 @@
+Hasta
+Copyright 2026 The Hasta contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components
+======================
+
+MediaPipe Tasks Vision (@mediapipe/tasks-vision)
+  Copyright Google LLC
+  Licensed under the Apache License, Version 2.0
+  Source: https://github.com/google-ai-edge/mediapipe
+  Package: https://www.npmjs.com/package/@mediapipe/tasks-vision
+  Used by packages/tracker. Its wasm runtime files are copied from node_modules into
+  apps/studio/public/wasm/ by `pnpm fetch-models`; they are not committed to this
+  repository. The package ships its own NOTICE file listing further third-party
+  components of the runtime.
+
+MediaPipe Hand Landmarker model (hand_landmarker.task)
+  Copyright Google LLC
+  Licensed under the Apache License, Version 2.0 (as stated in the model card)
+  Source: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+  Documentation: https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
+  Model card: https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf
+  The model is downloaded by `pnpm fetch-models` (and checked against a pinned SHA-256)
+  into apps/studio/public/models/. It is not redistributed in this repository.
