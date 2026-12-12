@@ -4,7 +4,12 @@ import { defineConfig } from 'vitest/config';
 // a DOM with a `// @vitest-environment jsdom` comment at the top of the file.
 export default defineConfig({
   test: {
-    include: ['packages/**/*.test.ts', 'adapters/**/*.test.ts', 'apps/**/*.test.{ts,tsx}'],
+    include: [
+      'packages/**/*.test.ts',
+      'adapters/**/*.test.ts',
+      'apps/**/*.test.{ts,tsx}',
+      'scripts/**/*.test.ts',
+    ],
     environment: 'node',
   },
 });

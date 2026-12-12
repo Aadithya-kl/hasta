@@ -6,3 +6,4 @@ export * from './static-recogniser';
 export * from './dynamic';
 export * from './engine';
 export * from './calibration';
+export * from './from-pack';

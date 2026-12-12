@@ -251,6 +251,9 @@ export class Engine {
     // Static: only while the hand is still.
     if (this.staticModels.length > 0) {
       if (moving) {
+        // Moving is not "letting go": keep held shapes latched so a swipe made with an
+        // open hand does not count as releasing and re-showing the open hand.
+        for (const id of this.stat.latched) this.stat.lastSeen.set(id, now);
         this.stat.candidate = null;
         this.stat.frames = 0;
       } else {
@@ -379,15 +382,13 @@ export class Engine {
     }
     if (gesture.id === armGestureId) {
       events.push({ ...base, dispatch: false, blockedBy: 'control' });
+      // Showing the arm gesture while armed keeps Hasta armed (it does not toggle):
+      // people often swipe with the same open hand, and a toggle would disarm by accident.
       if (!this.armedState) {
         this.armedState = true;
-        this.lastActivity = now;
         events.push({ type: 'armed', at: now, by: gesture.id });
-      } else if (disarmGestureId === null) {
-        events.push(...this.disarm(now, 'gesture'));
-      } else {
-        this.lastActivity = now;
       }
+      this.lastActivity = now;
       return;
     }
     if (this.armedState) {

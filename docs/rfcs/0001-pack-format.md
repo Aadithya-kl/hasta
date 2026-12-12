@@ -160,12 +160,12 @@ ignored.
 
 ### 5.3 `activation`
 
-| Field                 | Type                    | Meaning                                                                                                            |
-| --------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **`mode`**            | `"always"` \| `"armed"` | `always`: bound gestures fire whenever recognised. `armed`: they fire only while Hasta is armed.                   |
-| **`armGestureId`**    | slug \| null            | The gesture that arms Hasta. Required (non-null) when `mode` is `armed`.                                           |
-| **`disarmGestureId`** | slug \| null            | Optional gesture that disarms immediately. If null, performing the arm gesture again while armed disarms (toggle). |
-| **`idleTimeoutMs`**   | integer 1000–600000     | Hasta disarms automatically when no bound gesture has fired for this long while armed.                             |
+| Field                 | Type                    | Meaning                                                                                                                                                                                                                                                                              |
+| --------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`mode`**            | `"always"` \| `"armed"` | `always`: bound gestures fire whenever recognised. `armed`: they fire only while Hasta is armed.                                                                                                                                                                                     |
+| **`armGestureId`**    | slug \| null            | The gesture that arms Hasta. Required (non-null) when `mode` is `armed`.                                                                                                                                                                                                             |
+| **`disarmGestureId`** | slug \| null            | Optional gesture that disarms immediately. If null, Hasta disarms only after the idle timeout or from Studio. Showing the arm gesture while armed never disarms; it restarts the idle timer (a toggle would disarm by accident, because people often swipe with the same open hand). |
+| **`idleTimeoutMs`**   | integer 1000–600000     | Hasta disarms automatically when no bound gesture has fired for this long while armed.                                                                                                                                                                                               |
 
 The arm and disarm gestures are control gestures: they cannot also have bindings.
 

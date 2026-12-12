@@ -189,7 +189,7 @@ describe('activation and kill switch', () => {
     });
   });
 
-  it('the arm gesture toggles when there is no disarm gesture', () => {
+  it('showing the arm gesture again keeps it armed (no accidental toggle)', () => {
     const engine = armed();
     const events = run(engine, [
       ...hold('open', 0, 600),
@@ -198,8 +198,25 @@ describe('activation and kill switch', () => {
     ]);
     expect(
       events.filter((e) => e.type === 'armed' || e.type === 'disarmed').map((e) => e.type),
-    ).toEqual(['armed', 'disarmed']);
-    expect(engine.armed).toBe(false);
+    ).toEqual(['armed']);
+    expect(engine.armed).toBe(true);
+  });
+
+  it('a swipe made with an open hand does not re-trigger the open-hand gesture', () => {
+    const engine = new Engine(config([OPEN, SWIPE_LEFT]));
+    const events = fired(
+      run(engine, [
+        ...hold('open', 0, 800),
+        ...movementFrames({
+          path: PATHS.swipeLeft,
+          durationMs: 450,
+          random: r(),
+          startTime: 833,
+          restMs: 400,
+        }),
+      ]),
+    );
+    expect(events.map((e) => e.gestureId)).toEqual(['open', 'swipe-left']);
   });
 
   it('a separate disarm gesture disarms', () => {

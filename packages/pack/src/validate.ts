@@ -135,7 +135,8 @@ function checkReferences(pack: Pack): PackIssue[] {
   if (armGestureId !== null && armGestureId === disarmGestureId) {
     issues.push({
       path: 'activation → disarmGestureId',
-      message: 'use null instead of repeating the arm gesture (the arm gesture already toggles)',
+      message:
+        'choose a different gesture to disarm, or null to disarm only by timeout or from Studio',
     });
   }
 

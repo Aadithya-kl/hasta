@@ -17,10 +17,13 @@
     "format": "prettier --write .",
     "typecheck": "pnpm -r run typecheck",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "examples:generate": "HASTA_WRITE_EXAMPLES=1 vitest run scripts/example-packs.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@hasta/core": "workspace:*",
+    "@hasta/pack": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
