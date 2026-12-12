@@ -375,7 +375,9 @@ export class Engine {
       return;
     }
     if (mode === 'always') {
-      events.push({ ...base, dispatch: true, blockedBy: null });
+      // Arm/disarm gestures are control gestures in every mode: they never dispatch.
+      const control = gesture.id === armGestureId || gesture.id === disarmGestureId;
+      events.push({ ...base, dispatch: !control, blockedBy: control ? 'control' : null });
       return;
     }
     if (gesture.id === disarmGestureId) {

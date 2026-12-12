@@ -269,6 +269,15 @@ describe('activation and kill switch', () => {
     });
   });
 
+  it('arm/disarm gestures never dispatch, even in always mode', () => {
+    const engine = new Engine(config([OPEN, FIST], { mode: 'always', armGestureId: 'open' }));
+    expect(fired(run(engine, hold('open', 0, 800)))[0]).toMatchObject({
+      dispatch: false,
+      blockedBy: 'control',
+    });
+    expect(fired(run(engine, hold('fist', 2000, 800)))[0]).toMatchObject({ dispatch: true });
+  });
+
   it('can be armed from the UI without a gesture', () => {
     const engine = armed();
     expect(engine.setArmed(true, 0)).toEqual([{ type: 'armed', at: 0, by: 'ui' }]);
