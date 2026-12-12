@@ -207,6 +207,20 @@ describe('adapters', () => {
     );
   });
 
+  it('checks the number of keys in a combo param', () => {
+    const combo = {
+      id: 'combo',
+      label: 'Combo',
+      description: '',
+      params: [{ name: 'keys', label: 'Keys', type: 'keys' as const, default: ['ctrl', 'c'] }],
+    };
+    expect(resolveParams(combo, {})).toEqual({ keys: ['ctrl', 'c'] });
+    expect(() => resolveParams(combo, { keys: ['c'] })).toThrow(/2 to 4/);
+    expect(() => resolveParams(combo, { keys: ['ctrl', 'alt', 'shift', 'cmd', 'c'] })).toThrow(
+      /2 to 4/,
+    );
+  });
+
   it('validates definitions', () => {
     expect(() => defineAdapter({ ...demo, id: 'Bad Id' })).toThrow(/slug/);
     expect(() => registry.register(demo)).toThrow(/already registered/);

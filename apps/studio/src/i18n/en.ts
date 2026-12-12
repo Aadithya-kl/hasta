@@ -202,6 +202,7 @@ export const en = {
   'log.empty': 'Nothing yet.',
   'log.fired': '“{label}” recognised ({confidence}%)',
   'log.sent': '“{label}” → {action}',
+  'log.notSent': '“{label}” → {action} (not sent: the daemon is not connected)',
   'log.armed': 'Armed',
   'log.disarmed.idle': 'Disarmed after the quiet period',
   'log.disarmed.gesture': 'Disarmed',

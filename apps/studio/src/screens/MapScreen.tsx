@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import {
   KEY_NAMES,
+  checkCommand,
   MODIFIERS,
   isModifier,
   keyLabel,
@@ -222,6 +223,9 @@ function ParamEditor({
       const key = keys.find((k) => !isModifier(k)) ?? 'c';
       const set = (nextMods: string[], nextKey: string) =>
         onChange([...MODIFIERS.filter((m) => nextMods.includes(m)), nextKey]);
+      // Show combo problems (no modifier, or a combo Hasta never sends) right here,
+      // instead of only when the gesture fires.
+      const problem = checkCommand({ kind: 'key_combo', keys });
       return (
         <fieldset className="field combo">
           <legend>{spec.label}</legend>
@@ -240,6 +244,11 @@ function ParamEditor({
           ))}
           <label htmlFor={id}>{t('map.combo.key')}</label>
           <KeySelect id={id} keys={ORDINARY_KEYS} value={key} onChange={(k) => set(mods, k)} />
+          {problem && (
+            <p className="error" role="alert">
+              {problem}
+            </p>
+          )}
         </fieldset>
       );
     }

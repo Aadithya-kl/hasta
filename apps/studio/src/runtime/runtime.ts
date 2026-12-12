@@ -309,7 +309,7 @@ export class Runtime {
       const action =
         this.registry.action(binding.adapterId, binding.action)?.label ?? binding.action;
       if (this.client.state !== 'connected') {
-        this.log('info', t('log.sent', { label, action }) + ` (${t('status.daemon.off')})`);
+        this.log('info', t('log.notSent', { label, action }));
         return;
       }
       for (const command of commands) await this.client.send(command);

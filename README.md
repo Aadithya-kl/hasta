@@ -1,3 +1,103 @@
 # Hasta
 
-Work in progress (Phase 0). The full README arrives in milestone M7.
+Hasta lets you control your computer with your own hand gestures, using nothing but a
+webcam. You record a gesture in a few seconds (a hand shape like a thumbs-up, or a movement
+like a swipe), choose what it should do (next slide, play/pause, a keyboard shortcut) and use
+it straight away. There is no account, no cloud and no training on a server: recognition
+runs on your device, and gestures you record belong to you. Hasta is open source and
+community owned, and is built for anyone who wants to use a computer without touching it:
+presenters, cooks with messy hands, people for whom keyboards and mice are tiring or painful,
+and tinkerers.
+
+> **Status: Phase 0 (foundation).** Studio, the recogniser, the pack format and the input
+> daemon work end to end. Expect rough edges; see [the Phase 0 report](docs/phase-0-report.md).
+
+![Hasta Studio: camera with hand points on the left, gesture list on the right](docs/images/studio.png)
+
+<!-- Screenshot placeholder: replace docs/images/studio.png with a real capture. -->
+
+## Quickstart (about 60 seconds)
+
+You need [Node.js 22+](https://nodejs.org) with pnpm (`corepack enable`), Python 3.11+ and a
+webcam.
+
+```bash
+git clone https://github.com/Aadithya-kl/hasta && cd hasta
+pnpm install
+pnpm fetch-models          # downloads the hand-tracking model once (checked by SHA-256)
+pnpm dev                   # opens Studio at http://127.0.0.1:5173
+```
+
+Studio already works on its own: start the camera, record a gesture and try it in **Test**.
+To let gestures press real keys, start the daemon in a second terminal:
+
+```bash
+cd daemon
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\Activate.ps1
+pip install -e .
+hasta-daemon --dry-run               # logs key presses; drop --dry-run when you are ready
+```
+
+It prints a pairing link. Open it (or paste the token into Studio's **Connect** screen)
+and you are done. Prefer [uv](https://docs.astral.sh/uv/)? `uv venv && uv pip install -e .`
+works too.
+
+**Stop everything at once:** press **Esc** in Studio, or **Ctrl+Shift+F12** anywhere while
+the daemon runs. Actions stay stopped until you press Resume in Studio.
+
+## The privacy promise
+
+- **Your camera picture never leaves the page.** Frames go straight to the hand tracker in
+  your browser and are thrown away. They are never saved to disk and never sent anywhere,
+  not even to the Hasta daemon on your own computer.
+- **Only numbers exist outside the tracker:** 21 points per hand. They stay in memory and
+  are forgotten when you close Studio, unless you export a pack.
+- **Packs contain no pictures.** A `.hasta` file holds gesture templates as normalised
+  hand-point numbers, the actions you chose, and whatever name and notes you typed.
+- **Nothing phones home.** Studio only talks to its own address and to the daemon on
+  `127.0.0.1`. It blocks the tracking library's usage reporting and enforces this with a
+  Content Security Policy.
+- **Hasta never judges your body.** It does not infer or label health or ability from how
+  you move. If a pack has notes about ability, you wrote them.
+
+Details, including where the hand model comes from: [docs/privacy.md](docs/privacy.md).
+
+## What is in this repository
+
+| Path                                           | What it is                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`apps/studio`](apps/studio)                   | Hasta Studio: record, test, map and share gestures (React + Vite, works offline).            |
+| [`packages/core`](packages/core)               | The recogniser: normalisation, hand-shape matching, movement matching (DTW), the engine.     |
+| [`packages/tracker`](packages/tracker)         | Camera and MediaPipe hand tracking in a Web Worker. The only code that sees frames.          |
+| [`packages/pack`](packages/pack)               | The `.hasta` pack format: JSON Schema, validation with readable errors, migrations.          |
+| [`packages/adapter-sdk`](packages/adapter-sdk) | Write adapters (gesture actions) and talk to the daemon.                                     |
+| [`adapters/`](adapters)                        | Built-in adapters: `os-input` (keys, clicks, scrolling) and `presenter` (slides).            |
+| [`daemon/`](daemon)                            | `hasta-daemon` (Python): turns allow-listed actions into key presses, on this computer only. |
+| [`packs/examples`](packs/examples)             | Example packs: a one-hand presenter and media controls.                                      |
+| [`docs/`](docs)                                | Architecture, protocol, pack format RFC, privacy, accessibility, contributor guides.         |
+
+## Contributing
+
+Hasta grows through its community, and adding an adapter for your favourite app is the
+best first step: [write your first adapter in 30 minutes](docs/adapters.md). See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the lanes (adapters, gesture packs, core, Studio,
+daemon, docs, accessibility) and [docs/good-first-issues.md](docs/good-first-issues.md)
+for ready-made tasks.
+
+```bash
+pnpm test         # TypeScript tests (Vitest)
+pnpm lint         # ESLint + Prettier
+pnpm typecheck
+cd daemon && pip install -e ".[dev]" && pytest && ruff check .
+```
+
+Please read the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see
+[SECURITY.md](SECURITY.md). How decisions are made: [GOVERNANCE.md](GOVERNANCE.md).
+
+## Licence
+
+Code is licensed under [Apache-2.0](LICENSE). Gesture packs default to
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); each pack states its own licence.
+The MediaPipe hand landmarker model is Apache-2.0 and is downloaded, not redistributed:
+see [NOTICE](NOTICE).

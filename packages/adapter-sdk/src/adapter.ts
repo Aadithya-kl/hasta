@@ -90,7 +90,12 @@ export function resolveParams(action: ActionDescriptor, params: Params = {}): Pa
           throw new AdapterError(`${spec.label}: "${String(value)}" is not a key Hasta can press.`);
         break;
       case 'keys':
-        if (!Array.isArray(value) || !value.every(isKeyName)) {
+        if (
+          !Array.isArray(value) ||
+          value.length < 2 ||
+          value.length > 4 ||
+          !value.every(isKeyName)
+        ) {
           throw new AdapterError(`${spec.label}: choose 2 to 4 keys.`);
         }
         break;

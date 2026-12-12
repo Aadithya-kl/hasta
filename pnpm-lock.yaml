@@ -75,15 +75,6 @@ importers:
         specifier: workspace:*
         version: link:../../packages/adapter-sdk
 
-  adapters/vlc:
-    dependencies:
-      '@hasta/adapter-os-input':
-        specifier: workspace:*
-        version: link:../os-input
-      '@hasta/adapter-sdk':
-        specifier: workspace:*
-        version: link:../../packages/adapter-sdk
-
   apps/studio:
     dependencies:
       '@hasta/adapter-os-input':

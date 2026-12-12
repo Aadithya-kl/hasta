@@ -36,12 +36,12 @@ An **adapter** is the TypeScript module that knows what `adapterId: "vlc"`,
 one or more **daemon commands**. There are only four kinds
 ([docs/protocol.md, section 5](protocol.md#5-commands-the-allow-list)):
 
-| Kind          | Example                                               |
-| ------------- | ----------------------------------------------------- |
-| `key_press`   | `{ "kind": "key_press", "key": "space" }`             |
-| `key_combo`   | `{ "kind": "key_combo", "keys": ["ctrl", "up"] }`     |
+| Kind          | Example                                                   |
+| ------------- | --------------------------------------------------------- |
+| `key_press`   | `{ "kind": "key_press", "key": "space" }`                 |
+| `key_combo`   | `{ "kind": "key_combo", "keys": ["ctrl", "up"] }`         |
 | `mouse_click` | `{ "kind": "mouse_click", "button": "left", "count": 1 }` |
-| `scroll`      | `{ "kind": "scroll", "dx": 0, "dy": 3 }`              |
+| `scroll`      | `{ "kind": "scroll", "dx": 0, "dy": 3 }`                  |
 
 Studio sends those commands to `hasta-daemon`, a small Python program on your computer,
 which turns them into real input.
@@ -75,13 +75,13 @@ From `@hasta/adapter-sdk` (`packages/adapter-sdk/src`):
   `ParamSpec`).
 - **`ParamSpec`** tells Studio how to show and check one parameter. There are five types:
 
-  | `type`     | Extra fields                 | Studio shows             | Value            |
-  | ---------- | ---------------------------- | ------------------------ | ---------------- |
-  | `'key'`    | `default`                    | a key picker             | `string`         |
-  | `'keys'`   | `default`                    | modifier boxes and a key | `string[]`       |
-  | `'choice'` | `options`, `default`         | a drop-down              | `string`         |
-  | `'integer'`| `min`, `max`, `default`      | a slider                 | `number`         |
-  | `'boolean'`| `default`                    | a checkbox               | `boolean`        |
+  | `type`      | Extra fields            | Studio shows             | Value      |
+  | ----------- | ----------------------- | ------------------------ | ---------- |
+  | `'key'`     | `default`               | a key picker             | `string`   |
+  | `'keys'`    | `default`               | modifier boxes and a key | `string[]` |
+  | `'choice'`  | `options`, `default`    | a drop-down              | `string`   |
+  | `'integer'` | `min`, `max`, `default` | a slider                 | `number`   |
+  | `'boolean'` | `default`               | a checkbox               | `boolean`  |
 
   Every spec also has `name`, `label` and an optional `description`.
 
@@ -104,14 +104,14 @@ values checked, so you never have to handle a missing or out-of-range value your
 VLC's default hotkeys
 ([VideoLAN wiki: Hotkeys](https://wiki.videolan.org/Hotkeys/)) are:
 
-| Action              | Windows and Linux | macOS     |
-| ------------------- | ----------------- | --------- |
-| Play or pause       | Space             | Space     |
-| Next item           | N                 | Cmd + →   |
-| Previous item       | P                 | Cmd + ←   |
-| Volume up           | Ctrl + ↑          | Cmd + ↑   |
-| Volume down         | Ctrl + ↓          | Cmd + ↓   |
-| Full screen         | F                 | Cmd + F   |
+| Action        | Windows and Linux | macOS   |
+| ------------- | ----------------- | ------- |
+| Play or pause | Space             | Space   |
+| Next item     | N                 | Cmd + → |
+| Previous item | P                 | Cmd + ← |
+| Volume up     | Ctrl + ↑          | Cmd + ↑ |
+| Volume down   | Ctrl + ↓          | Cmd + ↓ |
+| Full screen   | F                 | Cmd + F |
 
 Always check these against the version you are using (in VLC: Tools → Preferences →
 Hotkeys on Windows and Linux, VLC → Settings → Hotkeys on macOS). People can change them,
@@ -492,16 +492,17 @@ daemon without `--dry-run` and try it with VLC itself. The kill switch is **Ctrl
 - **Denied combos.** These are refused on every system (`DENIED_COMBOS` in
   `packages/adapter-sdk/src/commands.ts` and `daemon/hasta_daemon/allowlist.py`):
 
-  | Combo              | Why                                       |
-  | ------------------ | ----------------------------------------- |
-  | `cmd+r`            | Windows Run dialog                        |
-  | `cmd+x`            | Windows power-user menu                   |
-  | `ctrl+alt+delete`  | Secure attention sequence                 |
-  | `ctrl+shift+f12`   | Hasta's own kill-switch hotkey            |
+  | Combo             | Why                            |
+  | ----------------- | ------------------------------ |
+  | `cmd+r`           | Windows Run dialog             |
+  | `cmd+x`           | Windows power-user menu        |
+  | `ctrl+alt+delete` | Secure attention sequence      |
+  | `ctrl+shift+f12`  | Hasta's own kill-switch hotkey |
 
   The order of keys does not matter. Because the list applies everywhere, **Cmd+R and Cmd+X
   are also unavailable on macOS** (where they usually mean "reload" or "cut"). If an app
   needs one of them on macOS, leave that action out on macOS and say so in the description.
+
 - **Prefer actions that are easy to undo.** Play or pause, next, volume: fine. Delete, close
   window, leave meeting, send: think hard, and if you include them, do not make them the
   first action in the list (Studio picks the first action by default when someone chooses
@@ -574,8 +575,8 @@ built yet.
 - **Know which app is focused, or send keys to a particular app.** Keys go to the focused
   window. A per-app focus check is a proposed daemon feature that needs an RFC first.
 - **Talk to an app's own API** (VLC's web interface, OBS WebSocket, and so on). Adapters
-  run in Studio, whose Content Security Policy only allows connections to its own origin and
-  the local daemon.
+  run in Studio, and Studio's Content Security Policy (`apps/studio/vite.config.ts`) only
+  allows connections to its own origin and the local daemon.
 - **Be installed separately.** Adapters are compiled into Studio; there is no plug-in
   loader.
 
