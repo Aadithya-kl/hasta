@@ -5,7 +5,8 @@
  * picture (position, size, rotation) and adds noise similar to a webcam tracker.
  * No camera and no real person are involved, so tests can run anywhere.
  *
- * Coordinates follow MediaPipe: y grows downwards, z is negative towards the camera.
+ * Coordinates follow Hasta's selfie view (RFC 0001, 8.1): x as the user sees themself on
+ * screen, y grows downwards, z is negative towards the camera.
  */
 import type { Hand, Point3, TrackerFrame } from '../landmarks';
 
@@ -138,10 +139,12 @@ export function poseShape(pose: Pose): Point3[] {
     }
   }
   const roll = rad(pose.roll ?? 0);
-  if (roll === 0) return points;
   const c = Math.cos(roll);
   const s = Math.sin(roll);
-  return points.map((p) => ({ x: p.x * c - p.y * s, y: p.x * s + p.y * c, z: p.z }));
+  // The finger table above describes the hand seen from behind. In the selfie view Hasta
+  // uses (RFC 0001, 8.1) a right hand with its palm to the camera has the thumb on the
+  // left, so mirror x at the end.
+  return points.map((p) => ({ x: -(p.x * c - p.y * s), y: p.x * s + p.y * c, z: p.z }));
 }
 
 export interface Placement {
