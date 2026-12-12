@@ -1,0 +1,99 @@
+name: Bug report
+description: Something in Hasta does not work as expected.
+title: 'bug: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug.
+
+        **Privacy reminder:** Do not attach webcam images or videos of yourself; describe the gesture or attach a .hasta pack only if you are happy to share hand-shape numbers.
+
+        **Security problems** (for example a way to bypass the daemon's token or make it run other actions) must not be reported here. Use [private vulnerability reporting](https://github.com/Aadithya-kl/hasta/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem in a few sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps. If a gesture is involved, describe it in words (for example "open palm, then swipe left").
+      placeholder: |
+        1. Open Studio and pair with the daemon
+        2. Record a gesture called "point"
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Hasta component
+      description: Which part of Hasta is affected? Pick "Not sure" if you do not know.
+      options:
+        - Studio (apps/studio)
+        - Daemon (daemon/)
+        - Core recogniser (packages/core)
+        - Tracker (packages/tracker)
+        - Pack format or validation (packages/pack)
+        - Adapter SDK (packages/adapter-sdk)
+        - OS input adapter (adapters/os-input)
+        - Presenter adapter (adapters/presenter)
+        - Example packs (packs/)
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: Operating system version
+      placeholder: Windows 11 23H2, macOS 15.2, Ubuntu 24.04 (X11)
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: Needed for Studio bugs.
+      placeholder: Chrome 131, Firefox 133, Edge 131
+  - type: input
+    id: version
+    attributes:
+      label: Hasta version or commit
+      description: The commit hash from `git rev-parse --short HEAD`, or the version shown in Studio.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and error messages
+      description: Paste any errors from the browser console or the daemon terminal. Remove the pairing token before pasting. This will be formatted as code.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues and this has not been reported.
+          required: true
+        - label: I have not attached images or videos of myself or anyone else, and I removed my pairing token from logs.
+          required: true

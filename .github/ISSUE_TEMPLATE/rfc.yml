@@ -1,0 +1,79 @@
+name: RFC idea
+description: Start a discussion about a change that needs an RFC (formats, protocols, privacy, safety, public APIs, core dependencies).
+title: 'rfc: '
+labels: [rfc]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to check interest before writing a full RFC in `docs/rfcs/NNNN-title.md`. The process is described in [GOVERNANCE.md](https://github.com/Aadithya-kl/hasta/blob/main/GOVERNANCE.md#rfcs).
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One paragraph explaining the idea.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What problem does it solve? Who benefits?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Pack file format
+        - Daemon wire protocol
+        - Privacy or safety
+        - Public API names
+        - New dependency in a core package
+        - Governance or lanes
+        - Dataset (Commons)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Hasta component
+      multiple: true
+      options:
+        - Studio (apps/studio)
+        - Daemon (daemon/)
+        - Core recogniser (packages/core)
+        - Tracker (packages/tracker)
+        - Pack format or validation (packages/pack)
+        - Adapter SDK (packages/adapter-sdk)
+        - Adapters (adapters/)
+        - Packs (packs/)
+        - Documentation or governance
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed design
+      description: A rough outline is fine at this stage.
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy and safety impact
+      description: Does this change what data exists, where it is stored, or what the daemon can do? How does it keep the safety principles in GOVERNANCE.md?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility
+      description: Does it break existing packs, adapters or clients? How would people migrate?

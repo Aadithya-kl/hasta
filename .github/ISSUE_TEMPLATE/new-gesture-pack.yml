@@ -1,0 +1,76 @@
+name: New gesture pack
+description: Propose or share a gesture pack (.hasta file).
+title: 'pack: '
+labels: [gesture-pack]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A gesture pack holds normalised hand-landmark numbers, bindings and metadata. It never holds images. See [RFC 0001](https://github.com/Aadithya-kl/hasta/blob/main/docs/rfcs/0001-pack-format.md).
+
+        **Privacy reminder:** Do not attach webcam images or videos of yourself. Attach a .hasta pack only if you are happy to share hand-shape numbers publicly.
+  - type: input
+    id: name
+    attributes:
+      label: Pack name
+      placeholder: One-hand presenter
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What is it for?
+      description: Who would use it, and with which adapter or app?
+    validations:
+      required: true
+  - type: textarea
+    id: gestures
+    attributes:
+      label: Gestures and bindings
+      description: Describe each gesture in words and what it does.
+      placeholder: |
+        - Open palm → arm
+        - Point right → presenter: next slide
+        - Thumb left → presenter: previous slide
+    validations:
+      required: true
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Adapter
+      options:
+        - Presenter (adapters/presenter)
+        - OS input (adapters/os-input)
+        - Another adapter (say which below)
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: Licence
+      description: Packs are CC BY 4.0 by default.
+      options:
+        - CC-BY-4.0 (default)
+        - CC0-1.0
+        - Another SPDX licence (say which below)
+    validations:
+      required: true
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Accessibility notes
+      description: Optional. For example, gestures that need little movement or work with one hand. Do not share personal health information.
+  - type: textarea
+    id: attachment
+    attributes:
+      label: Pack file
+      description: Optional. Drag your .hasta file here (rename it to .txt or zip it if GitHub refuses the extension), or say that you will open a pull request into packs/.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: The pack contains no images or video, and I am happy to share its hand-shape numbers publicly.
+          required: true
+        - label: I recorded the gestures myself, or have permission from the person who did.
+          required: true

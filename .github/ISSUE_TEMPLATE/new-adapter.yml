@@ -1,0 +1,71 @@
+name: New adapter
+description: Propose an adapter that maps gestures to actions in an app or context.
+title: 'adapter: '
+labels: [adapter]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Adapters turn recognised gestures into actions. Please read [docs/adapters.md](https://github.com/Aadithya-kl/hasta/blob/main/docs/adapters.md) first.
+
+        Adapters can only use the daemon's four command kinds: `key_press`, `key_combo`, `mouse_click` and `scroll`. Typing free text, running shell commands and launching programs are not allowed.
+  - type: input
+    id: target
+    attributes:
+      label: Target app or context
+      description: What will this adapter control?
+      placeholder: VLC media player, Google Slides, a drawing app
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is it for and why?
+      description: Describe the people who would use it and the problem it solves.
+    validations:
+      required: true
+  - type: textarea
+    id: actions
+    attributes:
+      label: Actions
+      description: List the actions the adapter offers and the key presses, combos, clicks or scrolls each one uses.
+      placeholder: |
+        - Play/pause → key_press space
+        - Skip forward 10s → key_press right
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating systems
+      description: Which systems should it support?
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: allow-list
+    attributes:
+      label: Does it fit the existing allow-list?
+      options:
+        - Yes, it only needs the four existing command kinds and allowed keys
+        - No, it needs something new (explain below; this needs an RFC)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety considerations
+      description: Could a misrecognised gesture cause harm, data loss or something embarrassing? How does the adapter avoid that?
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to build this adapter myself.
