@@ -200,7 +200,7 @@ describe('false-trigger benchmark (synthetic)', () => {
       const armed = run(pack, frames, 'armed');
       const hits = deliberate(pack, 11, 200);
       const perMin = (r: Run) => (r.dispatched / r.minutes).toFixed(2);
-      console.log(
+      console.info(
         [
           `\n${file}: ${always.minutes.toFixed(1)} min of synthetic everyday activity`,
           `  false triggers, always on:   ${always.dispatched} (${perMin(always)}/min) ${JSON.stringify(always.byGesture)}`,
