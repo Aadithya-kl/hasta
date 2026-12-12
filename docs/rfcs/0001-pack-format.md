@@ -269,10 +269,19 @@ follow it exactly so packs work everywhere.
 
 21 hand landmarks in the [MediaPipe Hands topology][mp-hands] (0 = wrist, 4 = thumb tip,
 5/9/13/17 = finger MCP joints, 8/12/16/20 = finger tips), in **isotropic image
-coordinates**: MediaPipe's normalised `x` and `z` multiplied by the image aspect ratio
-(width ÷ height) and `y` unchanged, so one unit is the same length on every axis. The
-tracker also reports the **anatomical** hand (the person's real left or right), which
-it derives from MediaPipe's label taking the camera mirroring into account.
+coordinates in the selfie view**:
+
+- **Selfie view:** x is mirrored (`x ← 1 − x`) so the picture is what the person sees of
+  themself on screen. Moving the hand to one's own left moves it to the left of the
+  picture, so a "swipe left" means the same thing to everyone.
+- **Isotropic:** `x` and `z` are then multiplied by the image aspect ratio (width ÷ height)
+  and `y` is unchanged, so one unit has the same length on every axis.
+- **Anatomical hand:** the tracker reports the person's real left or right hand.
+  MediaPipe labels hands as if the input were already mirrored; Hasta feeds it the raw
+  camera image, so the anatomical hand is the opposite of MediaPipe's label.
+
+In this view a right hand held up with the palm towards the camera has its thumb on the
+left of the picture.
 
 [mp-hands]: https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
 
