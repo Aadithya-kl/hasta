@@ -1,0 +1,36 @@
+{
+  "name": "hasta",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Hasta: record your own hand gestures with a webcam and map them to actions. Everything runs on-device.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @hasta/studio dev",
+    "build": "pnpm -r --filter ./packages/** --filter ./adapters/** --filter ./apps/** run build",
+    "fetch-models": "node scripts/fetch-models.mjs",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "^31.2.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

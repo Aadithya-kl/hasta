@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+apps/studio/public/models
+apps/studio/public/wasm
+daemon
+*.hasta

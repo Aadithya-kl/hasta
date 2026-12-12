@@ -1,0 +1,16 @@
+{
+  "name": "@hasta/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Landmark normalisation, features and the gesture recogniser (static k-NN + DTW). Pure TypeScript, no DOM.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

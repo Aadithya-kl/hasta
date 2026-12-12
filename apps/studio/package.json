@@ -1,0 +1,30 @@
+{
+  "name": "@hasta/studio",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hasta Studio: record, test, tune and map your own hand gestures. Runs fully offline.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hasta/adapter-os-input": "workspace:*",
+    "@hasta/adapter-presenter": "workspace:*",
+    "@hasta/adapter-sdk": "workspace:*",
+    "@hasta/core": "workspace:*",
+    "@hasta/pack": "workspace:*",
+    "@hasta/tracker": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}

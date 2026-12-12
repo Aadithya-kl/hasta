@@ -1,0 +1,26 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+# MediaPipe model + wasm are fetched by `pnpm fetch-models`, never committed
+apps/studio/public/models/
+apps/studio/public/wasm/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# Playwright scratch
+test-results/
+playwright-report/
