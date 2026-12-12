@@ -93,6 +93,8 @@ export interface EngineFrameResult {
   hand: Hand | null;
   /** Static scoring for this frame (null while moving or without a hand). */
   static: Decision | null;
+  /** Every static gesture's score this frame, best first (empty while moving). */
+  staticScores: Score[];
   /** Set on the frame where a movement finished. */
   dynamic: DynamicReport | null;
   moving: boolean;
@@ -208,6 +210,7 @@ export class Engine {
       events,
       hand: observation?.hand ?? null,
       static: null,
+      staticScores: [],
       dynamic: null,
       moving: false,
       armed: this.armedState,
@@ -257,10 +260,10 @@ export class Engine {
         this.stat.candidate = null;
         this.stat.frames = 0;
       } else {
-        const decision = decide(scoreStatic(this.staticModels, shape, observation.hand), (id) =>
-          this.threshold(id),
-        );
+        const scores = scoreStatic(this.staticModels, shape, observation.hand);
+        const decision = decide(scores, (id) => this.threshold(id));
         result.static = decision;
+        result.staticScores = scores;
         this.updateStatic(decision, now, events);
       }
     }

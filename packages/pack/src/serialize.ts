@@ -137,6 +137,9 @@ function jsonErrorMessage(text: string, error: unknown): string {
     const column = pos - before.lastIndexOf('\n');
     return `The file is not valid JSON (problem near line ${line}, column ${column}). Was it edited by hand? Check for a missing comma or quote.`;
   }
+  if (/end of (JSON )?input|unterminated|unexpected end/i.test(raw)) {
+    return 'The file ends too early: it looks cut off (an incomplete download or copy?).';
+  }
   return 'The file is not valid JSON. Was it edited by hand? Check for a missing comma or quote.';
 }
 
