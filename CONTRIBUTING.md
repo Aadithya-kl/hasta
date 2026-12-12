@@ -53,7 +53,7 @@ Confusing moments from step 3 are valuable. Even if you write no code, an issue 
 
 You need:
 
-- **Node.js 20 or newer** and **pnpm** (install pnpm with `corepack enable`).
+- **Node.js 22 or newer** (an LTS release) and **pnpm** (install pnpm with `corepack enable`).
 - **Python 3.11 or newer**, only if you work on the daemon.
 - **Git**.
 - A webcam, only if you want to record gestures. Tests do not need one.

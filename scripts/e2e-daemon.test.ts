@@ -7,7 +7,7 @@
  * Runs when a Python with the daemon installed is found:
  *   HASTA_DAEMON_PYTHON=/path/to/python pnpm test
  * or daemon/.venv exists (see daemon/README.md). Otherwise it is skipped.
- * Needs a global WebSocket (Node 22+).
+ * Needs a global WebSocket (Node 22+, the minimum Hasta supports).
  */
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
