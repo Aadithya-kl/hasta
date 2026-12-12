@@ -129,10 +129,10 @@ export function CameraPanel() {
                   void runtime.startCamera(videoRef.current, e.currentTarget.value || undefined);
               }}
             >
-              <option value="">Default</option>
+              <option value="">{t('camera.default')}</option>
               {cameras.map((c, i) => (
                 <option key={c.deviceId} value={c.deviceId}>
-                  {c.label || `Camera ${i + 1}`}
+                  {c.label || t('camera.numbered', { n: i + 1 })}
                 </option>
               ))}
             </select>

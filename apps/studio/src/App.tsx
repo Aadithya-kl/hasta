@@ -50,6 +50,7 @@ export function App() {
 
   // Load the tracker in the background so the camera starts quickly.
   useEffect(() => {
+    runtime.start();
     runtime.preloadTracker().catch(() => undefined);
     return () => runtime.dispose();
   }, [runtime]);

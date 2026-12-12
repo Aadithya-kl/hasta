@@ -19,7 +19,9 @@ export function MapScreen() {
   const { state } = useStudio();
   return (
     <section aria-labelledby="map-heading">
-      <h2 id="map-heading">{t('map.heading')}</h2>
+      <h2 id="map-heading" tabIndex={-1}>
+        {t('map.heading')}
+      </h2>
       <p>{t('map.help')}</p>
       {state.pack.gestures.length === 0 ? (
         <p>{t('gestures.empty')}</p>
@@ -164,8 +166,8 @@ function GestureMapping({ gesture }: { gesture: Gesture }) {
           label={t('map.cooldown')}
           value={gesture.cooldownMs}
           min={0}
-          max={5000}
-          step={100}
+          max={60000}
+          step={gesture.cooldownMs >= 5000 ? 1000 : 100}
           format={(v) => t('map.seconds', { value: (v / 1000).toFixed(1) })}
           onChange={(cooldownMs) => update({ cooldownMs })}
         />
@@ -175,7 +177,7 @@ function GestureMapping({ gesture }: { gesture: Gesture }) {
               label={t('map.hold')}
               value={gesture.holdMs}
               min={0}
-              max={3000}
+              max={5000}
               step={50}
               format={(v) => t('map.seconds', { value: (v / 1000).toFixed(2) })}
               onChange={(holdMs) => update({ holdMs })}

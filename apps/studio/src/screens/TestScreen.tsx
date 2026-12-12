@@ -22,6 +22,9 @@ export function TestScreen() {
   const [counters, setCounters] = useState<Counters>({ fired: 0, correct: 0, falseTriggers: 0 });
   const [lastCounted, setLastCounted] = useState<{ at: number; correct: boolean } | null>(null);
   const [sendActions, setSendActions] = useState(false);
+  // WCAG 2.1.4: single-key shortcuts can be turned off (speech input can trigger them).
+  const [shortcut, setShortcut] = useState(true);
+  const shortcutId = useId();
   const targetId = useId();
 
   useEffect(() => {
@@ -52,7 +55,9 @@ export function TestScreen() {
   };
 
   useEffect(() => {
+    if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target as HTMLElement | null;
       if (el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return;
       if (e.key === 'f' || e.key === 'F') markFalse();
@@ -67,7 +72,9 @@ export function TestScreen() {
 
   return (
     <section aria-labelledby="test-heading">
-      <h2 id="test-heading">{t('test.heading')}</h2>
+      <h2 id="test-heading" tabIndex={-1}>
+        {t('test.heading')}
+      </h2>
       <p>{t('test.help')}</p>
       <div className="field">
         <label htmlFor={targetId}>{t('test.target')}</label>
@@ -81,7 +88,8 @@ export function TestScreen() {
         </select>
       </div>
 
-      <div className="last-gesture card" aria-live="polite" aria-atomic="true">
+      {/* Not a live region: the activity log already announces each trigger. */}
+      <div className="last-gesture card">
         <h3>{t('test.last')}</h3>
         {last ? (
           <p className="big">
@@ -121,9 +129,9 @@ export function TestScreen() {
           className="btn"
           onClick={markFalse}
           disabled={!lastCounted?.correct}
-          aria-keyshortcuts="F"
+          aria-keyshortcuts={shortcut ? 'F' : undefined}
         >
-          {t('test.markFalse')} <kbd>{t('test.markFalseHint')}</kbd>
+          {t('test.markFalse')} {shortcut && <kbd>{t('test.markFalseHint')}</kbd>}
         </button>
         <button
           type="button"
@@ -136,6 +144,15 @@ export function TestScreen() {
           {t('test.reset')}
         </button>
       </div>
+      <label className="check" htmlFor={shortcutId}>
+        <input
+          id={shortcutId}
+          type="checkbox"
+          checked={shortcut}
+          onChange={(e) => setShortcut(e.currentTarget.checked)}
+        />
+        {t('test.shortcutToggle')}
+      </label>
       <label className="check">
         <input
           type="checkbox"
@@ -158,7 +175,7 @@ export function TestScreen() {
           return g ? (
             <Meter
               key={`d-${s.id}`}
-              label={`${g.label} (last movement)`}
+              label={t('test.lastMovement', { label: g.label })}
               value={s.confidence}
               threshold={g.threshold}
             />

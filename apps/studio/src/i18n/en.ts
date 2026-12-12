@@ -9,6 +9,13 @@ export const en = {
   'app.skip': 'Skip to main content',
 
   'nav.label': 'Studio sections',
+  'status.label': 'Status',
+  'common.ok': 'OK',
+  'gestures.namePlaceholder': 'Thumbs up',
+  'test.lastMovement': '{label} (last movement)',
+  'pack.defaultName': 'My gestures',
+  'pack.defaultAuthor': 'Anonymous',
+  'pack.tooBig': 'The file is larger than 5 MB, which is too big for a pack.',
   'nav.camera': 'Camera',
   'nav.gestures': 'Gestures',
   'nav.test': 'Test',
@@ -37,6 +44,8 @@ export const en = {
 
   'camera.heading': 'Camera',
   'camera.start': 'Start camera',
+  'camera.default': 'Default camera',
+  'camera.numbered': 'Camera {n}',
   'camera.stop': 'Stop camera',
   'camera.choose': 'Camera',
   'camera.privacy':
@@ -75,6 +84,7 @@ export const en = {
   'gestures.rerecord': 'Re-record',
   'gestures.delete': 'Delete',
   'gestures.deleteConfirm': 'Delete “{label}” and its action?',
+  'gestures.deleted': 'Deleted “{label}”.',
   'gestures.rename': 'Rename',
   'gestures.threshold': 'Threshold {value}%',
 
@@ -89,7 +99,7 @@ export const en = {
   'record.tooSmall':
     'That movement was very small. Try a bigger one, or lower the gesture size in Activation.',
   'record.noHand': 'No hand in view. Show your hand to the camera.',
-  'record.cameraOff': 'Start the camera first (Camera section).',
+  'record.cameraOff': 'Start the camera first (the button under the camera picture).',
   'record.progress': '{count} of {min}–{max} samples',
   'record.progressDynamic': '{count} of {min} recordings',
   'record.undo': 'Remove last sample',
@@ -114,6 +124,7 @@ export const en = {
   'test.false': 'False triggers',
   'test.markFalse': 'Mark last as false trigger',
   'test.markFalseHint': 'F',
+  'test.shortcutToggle': 'Use the F key as a shortcut',
   'test.reset': 'Reset counters',
   'test.sendActions': 'Also run the actions while testing',
   'test.live': 'Live confidence',
@@ -170,7 +181,7 @@ export const en = {
   'pack.notes': 'Notes (optional, free text)',
   'pack.export': 'Export .hasta file',
   'pack.exportPrivacy':
-    'The file contains numbers describing your hand shape and movements, not pictures. Share it only if you are happy to share that.',
+    'The file contains numbers describing your hand shapes and movements (not pictures), plus the pack name, author name and notes you typed. Share it only if you are happy to share that.',
   'pack.import': 'Import a .hasta file',
   'pack.importDrop': 'or drop a .hasta file here',
   'pack.imported': 'Imported “{name}”.',

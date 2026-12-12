@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPack, type Pack } from '@hasta/pack';
+import { t } from '../i18n';
 import { Runtime, type Snapshot } from '../runtime/runtime';
 import { packReducer, type PackAction, type PackState } from './pack-reducer';
 
@@ -21,7 +22,7 @@ interface StudioContextValue {
 const StudioContext = createContext<StudioContextValue | null>(null);
 
 export function defaultPack(): Pack {
-  return createPack({ name: 'My gestures', authorName: 'Anonymous' });
+  return createPack({ name: t('pack.defaultName'), authorName: t('pack.defaultAuthor') });
 }
 
 export function StudioProvider({

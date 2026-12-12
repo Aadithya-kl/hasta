@@ -7,7 +7,7 @@ export function StatusBar() {
   const snap = useSnapshot();
   const armedMode = state.pack.activation.mode === 'armed';
   return (
-    <ul className="status-bar" aria-label="Status">
+    <ul className="status-bar" aria-label={t('status.label')}>
       <li className={snap.camera === 'on' ? 'ok' : ''}>
         {snap.camera === 'on' ? t('status.camera.on') : t('status.camera.off')}
       </li>

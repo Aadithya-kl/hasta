@@ -20,6 +20,9 @@ import { useSnapshot, useStudio } from '../state/studio-context';
 const STATIC_MIN = 3;
 const STATIC_MAX = 5;
 const DYNAMIC_MIN = 3;
+/** Most templates a gesture may hold (pack schema limits). */
+const STATIC_LIMIT = 20;
+const DYNAMIC_LIMIT = 10;
 
 type Kind = Gesture['kind'];
 
@@ -37,6 +40,13 @@ export function GesturesScreen() {
   const { state, dispatch } = useStudio();
   const [target, setTarget] = useState<RecordingTarget | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // After the recorder closes or a gesture is deleted, put focus back on the heading
+  // so keyboard and screen-reader users are not dropped at the top of the page.
+  const [focusRequest, setFocusRequest] = useState(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusRequest > 0 && !target) headingRef.current?.focus();
+  }, [focusRequest, target]);
 
   if (target) {
     return (
@@ -45,6 +55,7 @@ export function GesturesScreen() {
         onDone={(text) => {
           setTarget(null);
           setMessage(text);
+          setFocusRequest((n) => n + 1);
         }}
       />
     );
@@ -52,12 +63,13 @@ export function GesturesScreen() {
 
   return (
     <section aria-labelledby="gestures-heading">
-      <h2 id="gestures-heading">{t('gestures.heading')}</h2>
-      {message && (
-        <p className="notice" role="status">
-          {message}
-        </p>
-      )}
+      <h2 id="gestures-heading" tabIndex={-1} ref={headingRef}>
+        {t('gestures.heading')}
+      </h2>
+      {/* Always mounted, so screen readers announce the message when it changes. */}
+      <p className={message ? 'notice' : 'visually-hidden'} role="status">
+        {message}
+      </p>
       <NewGestureForm onStart={setTarget} />
       {state.pack.gestures.length === 0 ? (
         <p>{t('gestures.empty')}</p>
@@ -79,6 +91,8 @@ export function GesturesScreen() {
                 onDelete={() => {
                   if (window.confirm(t('gestures.deleteConfirm', { label: g.label }))) {
                     dispatch({ type: 'removeGesture', id: g.id });
+                    setMessage(t('gestures.deleted', { label: g.label }));
+                    setFocusRequest((n) => n + 1);
                   }
                 }}
               />
@@ -103,7 +117,7 @@ function GestureRow({
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState(gesture.label);
   const inputId = useId();
-  const max = gesture.kind === 'static' ? 20 : 10;
+  const max = gesture.kind === 'static' ? STATIC_LIMIT : DYNAMIC_LIMIT;
 
   return (
     <div className="gesture-row">
@@ -133,7 +147,7 @@ function GestureRow({
               ref={(el) => el?.focus()}
             />
             <button type="submit" className="btn">
-              OK
+              {t('common.ok')}
             </button>
           </form>
         ) : (
@@ -198,7 +212,7 @@ function NewGestureForm({ onStart }: { onStart: (target: RecordingTarget) => voi
           value={label}
           maxLength={60}
           required
-          placeholder="Thumbs up"
+          placeholder={t('gestures.namePlaceholder')}
           onChange={(e) => setLabel(e.currentTarget.value)}
         />
       </div>
@@ -258,7 +272,12 @@ function Recorder({
   const abortRef = useRef<AbortController | null>(null);
   const isStatic = target.kind === 'static';
   const min = isStatic ? STATIC_MIN : DYNAMIC_MIN;
-  const max = isStatic ? STATIC_MAX : DYNAMIC_MIN + 2;
+  // Each session records up to a few new samples on top of any kept ones.
+  const [startCount] = useState(templates.length);
+  const max = Math.min(
+    isStatic ? STATIC_LIMIT : DYNAMIC_LIMIT,
+    startCount + (isStatic ? STATIC_MAX : DYNAMIC_MIN + 2),
+  );
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Never send actions while recording.
@@ -358,7 +377,7 @@ function Recorder({
       </p>
       <p className="progress" role="status" aria-live="polite">
         {isStatic
-          ? t('record.progress', { count: templates.length, min: STATIC_MIN, max: STATIC_MAX })
+          ? t('record.progress', { count: templates.length, min: STATIC_MIN, max })
           : t('record.progressDynamic', { count: templates.length, min: DYNAMIC_MIN })}
         {busy && !isStatic && <> · {t('record.waiting')}</>}
         {countdown !== null && <> · {t('record.countdownLeft', { n: countdown })}</>}

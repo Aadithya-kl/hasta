@@ -2,7 +2,7 @@
  * The Studio runtime: camera → tracker → engine → adapters → daemon.
  *
  * This is plain TypeScript (no React), so it is easy to follow and to test. React
- * components read a snapshot of its state through `useRuntime()` (see use-runtime.ts),
+ * components read a snapshot of its state through `useSnapshot()` (state/studio-context.tsx),
  * refreshed about 10 times a second rather than on every camera frame.
  *
  * Privacy: only landmark numbers reach this file. The tracker owns the camera frames
@@ -130,8 +130,18 @@ export class Runtime {
     };
     client.on('state', (daemonState) => this.update({ daemonState, welcome: client.welcome }));
     client.on('status', (daemonStatus) => this.update({ daemonStatus }));
+  }
+
+  /**
+   * Start background work (the idle timer). Call once mounted; `dispose()` undoes it.
+   * Safe to call again after dispose (React StrictMode mounts effects twice in dev).
+   */
+  start(): void {
     // The idle timeout must work even when no camera frames arrive.
-    this.idleTimer = setInterval(() => this.handleEvents(this.engine.tick(performance.now())), 500);
+    this.idleTimer ??= setInterval(
+      () => this.handleEvents(this.engine.tick(performance.now())),
+      500,
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -391,9 +401,16 @@ export class Runtime {
 
   dispose(): void {
     this.stopCamera();
-    this.tracker?.dispose();
+    // Dispose the tracker even if it is still loading, and forget it so a later
+    // start() loads a fresh one instead of reusing a disposed one.
+    const pending = this.trackerPromise;
+    this.trackerPromise = null;
+    this.tracker = null;
+    void pending?.then((tracker) => tracker.dispose()).catch(() => undefined);
     this.client.close();
     if (this.idleTimer !== null) clearInterval(this.idleTimer);
+    this.idleTimer = null;
     if (this.snapshotTimer !== null) clearTimeout(this.snapshotTimer);
+    this.snapshotTimer = null;
   }
 }

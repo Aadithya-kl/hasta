@@ -30,7 +30,9 @@ export function ConnectScreen() {
 
   return (
     <section aria-labelledby="connect-heading">
-      <h2 id="connect-heading">{t('connect.heading')}</h2>
+      <h2 id="connect-heading" tabIndex={-1}>
+        {t('connect.heading')}
+      </h2>
       <p>{t('connect.help')}</p>
       <p className="hint">{t('connect.optional')}</p>
 

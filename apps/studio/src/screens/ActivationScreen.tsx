@@ -8,11 +8,13 @@ export function ActivationScreen() {
   const snap = useSnapshot();
   const id = useId();
   const { activation, settings, normalisation, gestures } = state.pack;
-  const statics = gestures;
+  const choices = gestures;
 
   return (
     <section aria-labelledby="activation-heading">
-      <h2 id="activation-heading">{t('activation.heading')}</h2>
+      <h2 id="activation-heading" tabIndex={-1}>
+        {t('activation.heading')}
+      </h2>
       <p>{t('activation.help')}</p>
 
       <fieldset className="field card">
@@ -45,7 +47,7 @@ export function ActivationScreen() {
               }
             >
               <option value="">{t('activation.choose')}</option>
-              {statics.map((g) => (
+              {choices.map((g) => (
                 <option key={g.id} value={g.id} disabled={g.id === activation.disarmGestureId}>
                   {g.label}
                 </option>
@@ -65,7 +67,7 @@ export function ActivationScreen() {
               }
             >
               <option value="">{t('activation.disarm.none')}</option>
-              {statics.map((g) => (
+              {choices.map((g) => (
                 <option key={g.id} value={g.id} disabled={g.id === activation.armGestureId}>
                   {g.label}
                 </option>

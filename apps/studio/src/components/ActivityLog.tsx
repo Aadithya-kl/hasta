@@ -7,7 +7,14 @@ export function ActivityLog() {
   return (
     <section className="activity" aria-labelledby="activity-heading">
       <h2 id="activity-heading">{t('log.heading')}</h2>
-      <ol aria-live="polite" aria-relevant="additions">
+      {/* Focusable so keyboard users can scroll it (it has a maximum height). */}
+      <ol
+        aria-live="polite"
+        aria-relevant="additions"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        aria-labelledby="activity-heading"
+      >
         {log.length === 0 && <li className="meta">{t('log.empty')}</li>}
         {log.slice(0, 12).map((entry) => (
           <li key={entry.id} className={`log-${entry.kind}`}>

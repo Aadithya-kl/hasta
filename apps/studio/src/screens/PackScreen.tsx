@@ -47,9 +47,7 @@ export function PackScreen() {
     if (file.size > 5 * 1024 * 1024) {
       setErrors({
         title: t('pack.importErrors'),
-        issues: [
-          { path: '', message: 'The file is larger than 5 MB, which is too big for a pack.' },
-        ],
+        issues: [{ path: '', message: t('pack.tooBig') }],
       });
       return;
     }
@@ -83,7 +81,9 @@ export function PackScreen() {
 
   return (
     <section aria-labelledby="pack-heading">
-      <h2 id="pack-heading">{t('pack.heading')}</h2>
+      <h2 id="pack-heading" tabIndex={-1}>
+        {t('pack.heading')}
+      </h2>
       <p>{t('pack.help')}</p>
 
       <div className="card">
@@ -189,11 +189,10 @@ export function PackScreen() {
         <span className="hint">{t('pack.importDrop')}</span>
       </div>
 
-      {message && (
-        <p className="notice" role="status">
-          {message}
-        </p>
-      )}
+      {/* Always mounted, so screen readers announce the message when it appears. */}
+      <p className={message ? 'notice' : 'visually-hidden'} role="status">
+        {message}
+      </p>
       {errors && (
         <div className="error" role="alert">
           <p>{errors.title}</p>

@@ -24,11 +24,16 @@ export function KillSwitch() {
 
   return (
     <div className={`killswitch${stopped ? ' is-stopped' : ''}`}>
+      {/* Always mounted, so "All actions are stopped" is announced the moment it happens. */}
+      <p role="status" className={stopped ? undefined : 'visually-hidden'}>
+        {stopped && (
+          <>
+            <strong>{t('kill.stopped')}</strong> {reason ? t(`kill.reason.${reason}`) : null}
+          </>
+        )}
+      </p>
       {stopped ? (
         <>
-          <p role="status">
-            <strong>{t('kill.stopped')}</strong> {reason ? t(`kill.reason.${reason}`) : null}
-          </p>
           <button type="button" className="btn btn-resume" onClick={() => void runtime.resume()}>
             {t('kill.resume')}
           </button>
