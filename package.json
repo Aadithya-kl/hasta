@@ -22,6 +22,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@hasta/adapter-os-input": "workspace:*",
+    "@hasta/adapter-presenter": "workspace:*",
+    "@hasta/adapter-sdk": "workspace:*",
     "@hasta/core": "workspace:*",
     "@hasta/pack": "workspace:*",
     "@testing-library/react": "^16.3.3",

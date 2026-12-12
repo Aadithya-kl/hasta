@@ -11,6 +11,15 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0)
+      '@hasta/adapter-os-input':
+        specifier: workspace:*
+        version: link:adapters/os-input
+      '@hasta/adapter-presenter':
+        specifier: workspace:*
+        version: link:adapters/presenter
+      '@hasta/adapter-sdk':
+        specifier: workspace:*
+        version: link:packages/adapter-sdk
       '@hasta/core':
         specifier: workspace:*
         version: link:packages/core
@@ -58,6 +67,15 @@ importers:
         version: link:../../packages/adapter-sdk
 
   adapters/presenter:
+    dependencies:
+      '@hasta/adapter-os-input':
+        specifier: workspace:*
+        version: link:../os-input
+      '@hasta/adapter-sdk':
+        specifier: workspace:*
+        version: link:../../packages/adapter-sdk
+
+  adapters/vlc:
     dependencies:
       '@hasta/adapter-os-input':
         specifier: workspace:*
