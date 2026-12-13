@@ -20,7 +20,11 @@ function hastaPack(...args: string[]) {
 describe('bin/hasta-pack.mjs', () => {
   it('starts and prints the version', () => {
     const result = hastaPack('--version');
-    expect(result.stderr).toBe('');
+    // Some Node 22 releases warn that type stripping is experimental; that is harmless.
+    const stderr = result.stderr
+      .split('\n')
+      .filter((line) => line && !/ExperimentalWarning|--trace-warnings/.test(line));
+    expect(stderr).toEqual([]);
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/^hasta-pack \d+\.\d+\.\d+ \(pack format 1\)\n$/);
   });
