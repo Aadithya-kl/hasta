@@ -1,0 +1,7 @@
+Pack: One-hand presenter, 5 gestures
+   400 ms  shape    open-palm    Open palm (arm), confidence 0.98 (arm gesture)
+  1733 ms  movement not recognised: too small
+  2467 ms  movement swipe-left   Swipe left, confidence 0.99
+  4433 ms  movement swipe-right  Swipe right, confidence 0.99
+  6000 ms  shape    thumb-up     Thumbs up, confidence 0.97
+  7767 ms  shape    fist         Fist, confidence 0.97

@@ -43,6 +43,43 @@ jobs:
       - name: Build Studio
         run: pnpm --filter @hasta/studio build
 
+  embedded:
+    # Windows is left out: its default toolchain is MSVC without make, and MSVC's C mode
+    # needs different warning flags. The exporter and golden-vector generation still run
+    # on Windows in the TypeScript job; only the C compile is Unix-only for now.
+    name: Embedded C (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Golden vectors, demo data and exporter are up to date
+        run: pnpm exec vitest run embedded/
+      - name: hasta-lite tests (default compiler)
+        run: make -C embedded/hasta-lite clean test
+      - name: hasta-lite tests (gcc and clang)
+        if: runner.os == 'Linux'
+        run: |
+          make -C embedded/hasta-lite clean test CC=gcc
+          make -C embedded/hasta-lite clean test CC=clang
+      - name: hasta-lite tests (AddressSanitizer + UndefinedBehaviorSanitizer)
+        run: make -C embedded/hasta-lite clean test SANITIZE=1
+      - name: hasta-lite with CMake
+        run: |
+          cmake -S embedded/hasta-lite -B build/hasta-lite -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/hasta-lite
+          ctest --test-dir build/hasta-lite --output-on-failure
+      - name: Desktop demo recognises the synthetic frames
+        run: make -C embedded/examples/desktop-demo clean check
+
   python:
     name: Python ${{ matrix.python }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
