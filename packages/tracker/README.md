@@ -50,6 +50,15 @@ try {
 `listCameras()` returns `{ deviceId, label }` for each camera; pass a `deviceId` to
 `openCamera(video, { deviceId })`.
 
+On phones and tablets, `openCamera(video, { facingMode: 'environment' })` asks for the back
+camera (`'user'`, the front camera, is the default). The handle's `facing` says which way
+the opened camera really faces; pass it on so landmarks keep one convention:
+
+```ts
+const camera = await openCamera(video, { facingMode: 'environment' });
+tracker.start(video, onResult, { facing: camera.facing });
+```
+
 ## Coordinates
 
 `result.hands[i].points` follow RFC 0001, section 8.1:
@@ -61,8 +70,16 @@ try {
 - **Anatomical hand:** `hand` is the person's real hand. It is derived from MediaPipe's
   handedness label in `src/convert.ts` (`anatomicalHand`).
 
-`result.display` holds the same hands (same order) in selfie view but **not** isotropic:
-x and y are 0–1 of the picture, ready to draw on top of a mirrored video.
+`result.display` holds the same hands (same order) in the picture's view but **not**
+isotropic: x and y are 0–1 of the picture, ready to draw on top of the video (mirrored for
+the front camera, unmirrored for the back camera).
+
+**Back camera** (`facing: 'environment'`): the back camera looks where the person looks,
+so the picture is shown unmirrored. The tracker maps each point to the coordinates the
+same pose would get from the front camera: x is not mirrored (a move to the person's left
+is already a move left in the picture) and z is negated (depth points the other way). The
+hand label is unchanged: a camera never mirrors what it records, so MediaPipe's label
+names the real hand with either camera. The full reasoning is in `src/convert.ts`.
 
 ## Worker or main thread
 

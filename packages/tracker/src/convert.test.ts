@@ -167,3 +167,87 @@ describe('toTrackerHands', () => {
     expect(hands[0]!.points[0]!.x).toBeCloseTo(0.8);
   });
 });
+
+describe('toTrackerHands with the back camera', () => {
+  /**
+   * A hand pose in the person's own frame: X to their right, Y down, Z forward (away from
+   * their face). Point i is spread out on all three axes so any mix-up shows.
+   */
+  const pose = Array.from({ length: 21 }, (_, i) => ({
+    X: 0.1 + i / 150,
+    Y: -0.05 + ((i * 7) % 11) / 120,
+    Z: ((i * 5) % 9) / 200 - 0.02,
+  }));
+
+  /** The front camera faces the person: its right is their left, nearer is further forward. */
+  const frontRaw = pose.map((p) => ({ x: 0.5 - p.X, y: 0.5 + p.Y, z: -p.Z }));
+  /** The back camera looks where the person looks: same right, nearer is further back. */
+  const backRaw = pose.map((p) => ({ x: 0.5 + p.X, y: 0.5 + p.Y, z: p.Z }));
+
+  it('gives the same landmarks and the same real hand for the same pose', () => {
+    // MediaPipe sees an unmirrored photograph from either camera, so its label names the
+    // person's real hand both times (see the module comment in convert.ts).
+    const front = toTrackerHands(result([{ points: frontRaw, label: 'Right' }]), 640, 480);
+    const back = toTrackerHands(
+      result([{ points: backRaw, label: 'Right' }]),
+      640,
+      480,
+      'environment',
+    );
+    expect(back.hands[0]!.hand).toBe('right');
+    expect(front.hands[0]!.hand).toBe('right');
+    back.hands[0]!.points.forEach((p, i) => {
+      const q = front.hands[0]!.points[i]!;
+      expect(p.x).toBeCloseTo(q.x, 10);
+      expect(p.y).toBeCloseTo(q.y, 10);
+      expect(p.z).toBeCloseTo(q.z, 10);
+    });
+  });
+
+  it('keeps x unmirrored (a move to the left is a move to the left) and turns z round', () => {
+    const raw = fakeHand(0.2, 0.5, 0.03);
+    const { hands, display } = toTrackerHands(
+      result([{ points: raw, label: 'Left' }]),
+      1,
+      1,
+      'environment',
+    );
+    expect(hands[0]!.hand).toBe('left');
+    expect(display[0]![0]).toEqual({ x: 0.2, y: 0.5, z: -0.03 });
+    expect(display[0]![10]!.x).toBeCloseTo(0.3);
+    expect(display[0]![10]!.z).toBeCloseTo(-(0.03 - 0.01));
+  });
+
+  it('display matches the unmirrored picture; hands are isotropic', () => {
+    const aspect = 640 / 480;
+    const raw = fakeHand(0.25, 0.4, 0.05);
+    const { hands, display } = toTrackerHands(
+      result([{ points: raw, label: 'Right' }]),
+      640,
+      480,
+      'environment',
+    );
+    raw.forEach((r, i) => {
+      expect(display[0]![i]!.x).toBeCloseTo(r.x);
+      expect(hands[0]!.points[i]!.x).toBeCloseTo(r.x * aspect);
+      expect(hands[0]!.points[i]!.y).toBeCloseTo(r.y);
+      expect(hands[0]!.points[i]!.z).toBeCloseTo(-r.z * aspect);
+    });
+  });
+
+  it("a swipe to the person's left moves x the same way with either camera", () => {
+    const at = (X: number) => pose.map((p) => ({ ...p, X: p.X + X }));
+    const wristX = (facing: 'user' | 'environment', X: number) => {
+      const raw = at(X).map((p) =>
+        facing === 'user'
+          ? { x: 0.5 - p.X, y: 0.5 + p.Y, z: -p.Z }
+          : { x: 0.5 + p.X, y: 0.5 + p.Y, z: p.Z },
+      );
+      return toTrackerHands(result([{ points: raw, label: 'Right' }]), 640, 480, facing).hands[0]!
+        .points[0]!.x;
+    };
+    // Moving to their own left is −X.
+    expect(wristX('user', -0.1)).toBeLessThan(wristX('user', 0));
+    expect(wristX('environment', -0.1)).toBeLessThan(wristX('environment', 0));
+  });
+});

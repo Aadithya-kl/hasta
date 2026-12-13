@@ -12,9 +12,9 @@
  * are blocked (see network-guard.ts). Only landmark numbers come out of the tracker.
  */
 export { createTracker } from './tracker';
-export type { Tracker } from './tracker';
+export type { Tracker, TrackStartOptions } from './tracker';
 export type { TrackerOptions, TrackerResult, TrackerStats } from './options';
-export { CameraError, listCameras, openCamera } from './camera';
+export { CameraError, listCameras, openCamera, reportedFacing } from './camera';
 export type { CameraErrorKind, CameraHandle, OpenCameraOptions } from './camera';
 export { anatomicalHand, toTrackerHands } from './convert';
-export type { ConvertedHands, RawCategory, RawHandResult } from './convert';
+export type { CameraFacing, ConvertedHands, RawCategory, RawHandResult } from './convert';

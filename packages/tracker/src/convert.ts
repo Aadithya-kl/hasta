@@ -13,9 +13,39 @@
  *   handedness correspond to the subject's hands, not the viewer", tasks-vision d.ts;
  *   checked with MediaPipe's own right_hands.jpg test image). Mirroring the image
  *   before detection would invert it, so we never do that.
+ *
+ * BACK CAMERA (`facing: 'environment'`, RFC 0004 §2)
+ * ---------------------------------------------------
+ * The front camera looks at the person, who sees a mirror picture of themself. The back
+ * camera looks where the person looks: their hand is in front of the phone and the
+ * screen shows it unmirrored, just as they see it. To keep one coordinate convention for
+ * both, we map a back-camera hand to the coordinates the SAME physical pose would get
+ * from the front camera.
+ *
+ * The two cameras face opposite ways, so going from one camera's view to the other is a
+ * half turn about the vertical axis: x → −x and z → −z (y stays). The front camera's
+ * selfie view mirrors x (x ← 1 − x). Combining the two, a back-camera point becomes
+ * x ← x (not mirrored: a move to the person's left is already a move to the left of the
+ * picture) and z ← −z (depth now points away from the person instead of towards them).
+ * Only flipping x would leave z backwards, so a palm towards the person would read as a
+ * palm away from them, and right-hand templates would look like left hands.
+ *
+ * Handedness is NOT changed. Any real camera, front or back, records an unmirrored
+ * photograph, and a photograph keeps chirality: a right hand is still a right hand in
+ * it, from whichever side it is seen. MediaPipe's label names the hand in the picture
+ * it was given (the raw frame, never mirrored by the browser or by us), so it already
+ * names the person's real hand for the back camera too. Mirroring is only a display
+ * effect (CSS on the front camera's <video>), it never touches the frames.
+ *
+ * Which side the person is on cannot be told from the image, so this assumes the usual
+ * case above. Someone who props the phone up with the back camera facing themself gets
+ * swapped left and right movements; the docs tell them to use the front camera.
  */
 import { LANDMARK_COUNT } from '@hasta/core';
 import type { Hand, HandObservation, Point3 } from '@hasta/core';
+
+/** Which way the camera faces, as in getUserMedia's `facingMode`. */
+export type CameraFacing = 'user' | 'environment';
 
 /** One handedness category, as MediaPipe reports it. */
 export interface RawCategory {
@@ -35,8 +65,9 @@ export interface ConvertedHands {
   /** Hands in isotropic selfie-view coordinates, ready for matching and recording. */
   hands: HandObservation[];
   /**
-   * The same hands (same order as `hands`) in plain selfie-view image coordinates:
-   * x and y in 0–1 of the picture, NOT isotropic. Use these to draw overlays.
+   * The same hands (same order as `hands`) in plain image coordinates of the picture as
+   * shown (mirrored for the front camera, unmirrored for the back camera): x and y in
+   * 0–1 of the picture, NOT isotropic. Use these to draw overlays.
    */
   display: Point3[][];
 }
@@ -50,7 +81,8 @@ export function anatomicalHand(label: string): Hand | null {
 }
 
 /**
- * Convert a MediaPipe result for a video frame of `videoWidth` × `videoHeight` pixels.
+ * Convert a MediaPipe result for a video frame of `videoWidth` × `videoHeight` pixels,
+ * taken by a camera facing `facing` (default the front camera, 'user').
  *
  * Hands without exactly 21 landmarks or without a Left/Right label are dropped (both
  * from `hands` and `display`, so the two arrays always line up).
@@ -59,6 +91,7 @@ export function toTrackerHands(
   result: RawHandResult,
   videoWidth: number,
   videoHeight: number,
+  facing: CameraFacing = 'user',
 ): ConvertedHands {
   const aspect = videoWidth > 0 && videoHeight > 0 ? videoWidth / videoHeight : 1;
   const labels = result.handedness ?? result.handednesses ?? [];
@@ -70,12 +103,16 @@ export function toTrackerHands(
     const hand = category ? anatomicalHand(category.categoryName) : null;
     if (!category || !hand || landmarks.length !== LANDMARK_COUNT) return;
 
-    const selfie = landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
-    display.push(selfie);
+    // Front: selfie view (mirror x). Back: keep x, turn depth round (module comment).
+    const view =
+      facing === 'environment'
+        ? landmarks.map((p) => ({ x: p.x, y: p.y, z: 0 - p.z })) // 0 − z: no −0
+        : landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
+    display.push(view);
     hands.push({
-      hand,
+      hand, // the real hand for either camera (module comment)
       score: category.score,
-      points: selfie.map((p) => ({ x: p.x * aspect, y: p.y, z: p.z * aspect })),
+      points: view.map((p) => ({ x: p.x * aspect, y: p.y, z: p.z * aspect })),
     });
   });
 

@@ -30,7 +30,10 @@ export interface TrackerStats {
 
 export interface TrackerResult extends TrackerFrame {
   stats: TrackerStats;
-  /** Raw image-space points (selfie view, 0–1, NOT isotropic) per hand, for drawing overlays. */
+  /**
+   * Image-space points per hand (0–1, NOT isotropic) in the picture as shown: mirrored
+   * for the front camera, unmirrored for the back camera. For drawing overlays.
+   */
   display: Point3[][];
 }
 
