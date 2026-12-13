@@ -74,6 +74,7 @@ Details, including where the hand model comes from: [docs/privacy.md](docs/priva
 | [`packages/adapter-sdk`](packages/adapter-sdk) | Write adapters (gesture actions) and talk to the daemon.                                     |
 | [`adapters/`](adapters)                        | Built-in adapters: `os-input` (keys, clicks, scrolling) and `presenter` (slides).            |
 | [`daemon/`](daemon)                            | `hasta-daemon` (Python): turns allow-listed actions into key presses, on this computer only. |
+| [`embedded/`](embedded)                        | `hasta-lite`: the recogniser in C99 for microcontrollers, and a pack-to-C-header exporter.   |
 | [`packs/examples`](packs/examples)             | Example packs: a one-hand presenter and media controls.                                      |
 | [`docs/`](docs)                                | Architecture, protocol, pack format RFC, privacy, accessibility, contributor guides.         |
 

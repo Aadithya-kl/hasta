@@ -48,12 +48,16 @@ files a person can read, and through public pull requests a person can review.
 
 ## Phase 4: embedded (TinyML)
 
+Status: the library, exporter and golden vectors below are built; see
+[embedded/README.md](../embedded/README.md). A landmark model on a microcontroller is
+still future work.
+
 - **`hasta-lite`**, a dependency-free C99 library (`embedded/`) implementing the same
   normalisation, static nearest-template matching and DTW movement matching as
   `@hasta/core`, with fixed memory and no heap allocation.
 - **Pack → C header exporter**, so a pack's templates can be compiled into firmware.
 - **Golden test vectors** generated from the TypeScript implementation, checked against the
-  C library in CI with gcc, so both implementations agree.
+  C library in CI with gcc and clang (and under sanitizers), so both implementations agree.
 - Landmarks must come from somewhere: the library takes landmarks as input. Running a
   landmark model on a microcontroller is future work.
 

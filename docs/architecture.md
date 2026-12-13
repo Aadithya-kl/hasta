@@ -81,6 +81,7 @@ just cannot press keys.
 | `adapters/presenter`   | `@hasta/adapter-presenter` | Slides adapter built on os-input's helpers.                             |
 | `apps/studio`          | `@hasta/studio`            | The React + Vite web app.                                               |
 | `daemon/`              | `hasta-daemon` (Python)    | Localhost WebSocket server that turns allow-listed commands into input. |
+| `embedded/`            | `hasta-lite` (C99)         | The recogniser in C for microcontrollers, a pack exporter, a demo.      |
 | `packs/examples`       |                            | Example packs, generated from synthetic hands by a script.              |
 | `scripts/`             |                            | `fetch-models.mjs` and the example-pack generator/test.                 |
 
@@ -540,11 +541,12 @@ that today's code does not paint us into a corner.
   producing `TrackerFrame` objects directly) and its own output instead of the daemon.
   Packs would work unchanged as long as the coordinate conventions in section 4.1 are
   kept.
-- **TinyML / embedded (not built yet).** A small model could replace or sit beside the
-  template matchers: anything that returns `Score[]` can be passed to `decide()`, and the
-  engine's timing, activation and kill rules stay the same. A model that needs a
-  different normalisation needs a new method name and an RFC; model data could travel in
-  `extensions` first.
+- **A learned model for embedded devices (not built yet).** `hasta-lite` (section 11)
+  ports the template matchers to C. A small learned model could replace or sit beside
+  them: anything that returns `Score[]` can be passed to `decide()`, and the engine's
+  timing, activation and kill rules stay the same. A model that needs a different
+  normalisation needs a new method name and an RFC; model data could travel in
+  `extensions` first. A landmark model that runs on a microcontroller is also future work.
 - **Two-hand gestures and sequences (not built yet).** Start at `pickHand` and the engine's
   static state; the pack format would need a new version.
 
@@ -552,7 +554,8 @@ that today's code does not paint us into a corner.
 
 Run everything with `pnpm test` (Vitest, one run for all TypeScript packages, configured
 in `vitest.config.ts`) and `pytest` in `daemon/`. CI runs both on Windows, macOS and
-Linux (Python 3.11 and 3.13), plus lint, typecheck and a Studio build.
+Linux (Python 3.11 and 3.13), plus lint, typecheck and a Studio build. The C library is
+tested with `make -C embedded/hasta-lite test` on Linux and macOS (section 11.3).
 
 ### 10.1 TypeScript suites
 
@@ -571,6 +574,8 @@ Linux (Python 3.11 and 3.13), plus lint, typecheck and a Studio build.
 | `apps/studio/src/state/pack-reducer.test.ts`                                  | Dirty flag, cascading removals, control gestures, binding order, settings.                                                                                                                     |
 | `apps/studio/src/screens/PackScreen.test.tsx`                                 | Import errors and example packs (jsdom, React Testing Library).                                                                                                                                |
 | `scripts/example-packs.test.ts`                                               | The committed example packs are up to date and valid, and the presenter pack works end to end on synthetic gestures.                                                                           |
+| `embedded/golden.test.ts`                                                     | The committed golden vectors, demo header and demo frames are up to date; the TypeScript engine recognises the demo frames.                                                                    |
+| `embedded/tools/c-header.test.ts`                                             | C float and string literals, identifiers, and the `pnpm embedded:export` command exactly as written in `package.json`.                                                                         |
 
 ### 10.2 Synthetic hands
 
@@ -610,3 +615,69 @@ Shared helpers are in `tests/_support.py`.
   daemon.
 - **No camera, network or model** in automated tests, and never write camera frames to disk.
 - **Every bug fix comes with a test** that fails before the fix.
+
+## 11. Embedded: `hasta-lite` (`embedded/`)
+
+`hasta-lite` is the recognition half of `@hasta/core` in dependency-free C99, for
+microcontrollers and other C programs. The user guide, with memory and CPU figures and
+porting notes, is [embedded/README.md](../embedded/README.md).
+
+### 11.1 What is ported
+
+| TypeScript (`packages/core/src`)                                            | C (`embedded/hasta-lite/src`)                                                                                                |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `normalise.ts`: `palmSize`, `normaliseShape`                                | `normalise.c`: `hasta_palm_size`, `hasta_normalise`                                                                          |
+| `confidence.ts`, `static-recogniser.ts`                                     | `static.c`: distances, `hasta_score_static`, `hasta_decide`                                                                  |
+| `dynamic.ts`: `samplesToFrames`, `resample`, `prepare`, `dtw`, `pathExtent` | `dynamic.c`: `hasta_frames_relative`, `hasta_prepare`, `hasta_movement_cost`, `hasta_path_extent`, `hasta_classify_movement` |
+| `dynamic.ts`: `MotionSegmenter` with `DEFAULT_SEGMENTER`                    | `segmenter.c`: `hasta_segmenter_*`                                                                                           |
+
+Not ported: the 1€ filter, the `Engine` rules (hold, cooldown, release, activation, kill
+switch), calibration and threshold suggestions. Every constant (`Z_WEIGHT`, the sigmas,
+`AMBIGUITY_RATIO`, `SHAPE_WEIGHT`, `DTW_BAND`, `RESAMPLE_POINTS`, `BASE_MIN_EXTENT`, the
+segmenter defaults) is a `HASTA_*` macro in `include/hasta_lite.h` that names the core
+constant in its comment.
+
+Differences that are on purpose:
+
+- Maths is in `float`, not `double`. Results agree with core within about 2e-5.
+- No allocation: the caller passes buffers. The segmenter's speed window holds at most
+  `HASTA_SPEED_WINDOW_MAX` (16) samples, enough for 150 frames per second; core's grows
+  as needed. A movement that does not fit the caller's buffer is dropped, like one longer
+  than 2.5 s.
+- Score lists keep only the best `max_scores` entries (two are enough for a decision), in
+  the same order as core's stable sort.
+- `hasta_classify_movement` reports a movement below the minimum size as
+  `HASTA_REJECT_TOO_SMALL`, where the engine reports `bigEnough: false` and no decision.
+
+### 11.2 The pack exporter
+
+`embedded/tools/export-pack.ts` (`pnpm embedded:export <pack> [--name x] [--out file]`)
+reads a pack with `parsePack` and writes a header of `static const` data: static
+templates as they are, and dynamic templates already run through core's `prepare()` (32
+points, unit-box wrist path), so a device does no work at start-up and keeps templates in
+flash. It runs on plain Node with `--experimental-transform-types`; `tools/register.mjs`
+adds a resolve hook for the workspace's extensionless imports, so no new dependency is
+needed.
+
+### 11.3 Keeping C and TypeScript in step
+
+`embedded/golden.test.ts` generates `hasta-lite/test/golden.h` from `@hasta/core` and the
+synthetic hands: a pack written by the same exporter, static cases, movements and a
+segmenter stream, with every expected number and decision. `test/test_main.c` compares
+numbers within 1e-4 and requires decisions, score order and segment boundaries to match
+exactly. The generator refuses cases within 0.1 % of a threshold, so float rounding
+cannot flip a decision. Like the example packs, `pnpm test` fails when the file is stale;
+regenerate with `pnpm embedded:golden`.
+
+The CI job `embedded` runs that Vitest check, then `make test` with gcc and clang on
+Ubuntu and Apple clang on macOS, a build under AddressSanitizer and
+UndefinedBehaviorSanitizer, the CMake build with `ctest`, and the desktop demo against
+its expected output.
+
+### 11.4 Where to change things
+
+- **Changed a recognition constant or algorithm in core:** make the same change in
+  `hasta-lite`, run `pnpm embedded:golden`, then `make -C embedded/hasta-lite test`. If
+  packs are affected, the RFC changes too.
+- **New fields in the C header:** `embedded/tools/c-header.ts` and the structs in
+  `hasta_lite.h`, then regenerate.
