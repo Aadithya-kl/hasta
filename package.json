@@ -18,13 +18,16 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "examples:generate": "HASTA_WRITE_EXAMPLES=1 vitest run scripts/example-packs.test.ts"
+    "examples:generate": "HASTA_WRITE_EXAMPLES=1 vitest run scripts/example-packs.test.ts && node packages/cli/bin/hasta-pack.mjs index packs/community",
+    "hasta-pack": "node packages/cli/bin/hasta-pack.mjs",
+    "packs:check": "node packages/cli/bin/hasta-pack.mjs validate --registry packs/community && node packages/cli/bin/hasta-pack.mjs index packs/community --check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@hasta/adapter-os-input": "workspace:*",
     "@hasta/adapter-presenter": "workspace:*",
     "@hasta/adapter-sdk": "workspace:*",
+    "@hasta/cli": "workspace:*",
     "@hasta/core": "workspace:*",
     "@hasta/pack": "workspace:*",
     "@testing-library/react": "^16.3.3",

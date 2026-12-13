@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // The CLI runs through Node's built-in type stripping (see bin/hasta-pack.mjs), which
+    // only removes type annotations. This makes tsc reject syntax that would need a real
+    // compile step, such as enums and constructor parameter properties.
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
