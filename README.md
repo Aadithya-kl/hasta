@@ -46,6 +46,22 @@ works too.
 **Stop everything at once:** press **Esc** in Studio, or **Ctrl+Shift+F12** anywhere while
 the daemon runs. Actions stay stopped until you press Resume in Studio.
 
+## On a phone or tablet
+
+Studio is an installable web app. Open it in Chrome on Android or Safari on iOS/iPadOS and
+choose **Install app** or **Add to Home Screen** from the browser menu. It then opens like
+an app and works offline after the first visit. Cameras only work on a secure page, so
+serve Studio over HTTPS (it is a static site: `pnpm --filter @hasta/studio build` puts it
+in `apps/studio/dist`) or, on Android, forward the computer's `127.0.0.1:5173` to the phone
+with Chrome's USB port forwarding.
+
+On a phone you can **record, test and share packs**, with the front or the back camera
+(packs work with both). Pressing keys still needs the daemon on a computer: a browser
+cannot press keys in other apps. If frames per second drop below 15, close other apps.
+Manual checks: [docs/testing-mobile.md](docs/testing-mobile.md).
+
+<img src="docs/images/studio-phone.png" width="300" alt="Hasta Studio on a phone: one column with the Stop all actions button at the top, the section buttons, the camera with Front camera and Back camera choices, then the gesture list">
+
 ## The privacy promise
 
 - **Your camera picture never leaves the page.** Frames go straight to the hand tracker in

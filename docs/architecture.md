@@ -26,7 +26,7 @@ memory.
                          BROWSER TAB (Hasta Studio, apps/studio)
   +-----------------------------------------------------------------------------------+
   |                                                                                   |
-  |  webcam --getUserMedia--> <video>   (shown mirrored with CSS, never recorded)     |
+  |  webcam --getUserMedia--> <video> (front camera mirrored with CSS, never recorded)|
   |                              |                                                    |
   |                              | one frame at a time, skipped if busy               |
   |                              v                                                    |
@@ -300,7 +300,7 @@ These follow RFC 0001, section 8.1 and are implemented in `convert.ts`
 
 - **Selfie view:** `x <- 1 - x`, so the picture is what the person sees of themself on
   screen. Moving the hand to your own left moves it left in the picture, so "swipe left"
-  means the same to everyone. Studio mirrors the `<video>` with CSS
+  means the same to everyone. Studio mirrors the front camera's `<video>` with CSS
   (`transform: scaleX(-1)`) to match.
 - **Isotropic:** after mirroring, x and z are multiplied by the aspect ratio
   (width / height) and y is unchanged, so one unit has the same length on every axis.
@@ -308,8 +308,14 @@ These follow RFC 0001, section 8.1 and are implemented in `convert.ts`
 - **Anatomical handedness:** Hasta feeds MediaPipe the raw, unmirrored camera image, for
   which its "Left"/"Right" label already names the person's real hand. Never mirror the
   image before detection; that would swap the hands.
-- `TrackerResult.display` holds the same hands in plain selfie-view 0-1 coordinates (not
-  isotropic), only for drawing the overlay.
+- `TrackerResult.display` holds the same hands in plain 0-1 coordinates of the picture as
+  shown (not isotropic), only for drawing the overlay.
+- **Back camera (phones, RFC 0004 §2):** `tracker.start(video, onResult, { facing })`
+  with `facing: 'environment'` maps points to what the same pose gives with the front
+  camera: x is kept (not mirrored, the picture is shown unmirrored) and z is negated (the
+  two cameras face opposite ways, a half turn about the vertical axis). The hand label is
+  unchanged, because a camera never mirrors what it records. A pack recorded with either
+  camera works with both. Reasoning and tests: `convert.ts`, `convert.test.ts`.
 - Hands without exactly 21 points or without a Left/Right label are dropped from both
   arrays, so `hands[i]` and `display[i]` always match.
 
@@ -563,7 +569,7 @@ Linux (Python 3.11 and 3.13), plus lint, typecheck and a Studio build.
 | `packages/core/src/static-recogniser.test.ts`                                 | Each pose recognised in at least 95 % of 200 noisy samples; random noise rejected; fewer than 5 % of random hand-like poses accepted; thresholds; ambiguity; handedness.                       |
 | `packages/core/src/dynamic.test.ts`                                           | DTW basics; the same swipe at 250-1500 ms; six movements told apart at different speeds and sizes; opposite swipes; fidgeting rejected; segmenter splits and ignores rest noise; gesture size. |
 | `packages/core/src/engine.test.ts`                                            | Hold, release to re-arm, repeat, cooldown, still-only static scoring; one fire per swipe; return-stroke suppression; arming, disarming, idle timeout, kill/resume; robustness.                 |
-| `packages/tracker/src/convert.test.ts`                                        | Selfie mirroring, isotropic scaling, display coordinates, anatomical hand labels, dropped hands, no mutation.                                                                                  |
+| `packages/tracker/src/convert.test.ts`                                        | Selfie mirroring, isotropic scaling, display coordinates, anatomical hand labels, dropped hands, no mutation; back camera (same pose gives the same landmarks and hand).                       |
 | `packages/tracker/src/network-guard.test.ts`                                  | Telemetry blocked, allow-lists, relative URLs, single install.                                                                                                                                 |
 | `packages/tracker/src/stats.test.ts`                                          | Strictly increasing timestamps and the FPS meter.                                                                                                                                              |
 | `packages/pack/src/pack.test.ts`                                              | Valid packs, readable errors for broken ones, cross-reference rules, 5 MB limit, lossless and byte-stable round trips, helpers.                                                                |

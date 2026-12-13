@@ -88,7 +88,9 @@ press, key combo, click, scroll) and a 4 KB message limit. There is nowhere to p
 - The hand model and the WebAssembly runtime are served from Studio's own address (put
   there by `pnpm fetch-models`), not from a CDN. After the first visit, a small service worker
   ([`apps/studio/public/sw.js`](../apps/studio/public/sw.js)) caches Studio so it works
-  offline. It only caches Studio's own files.
+  offline. It only caches Studio's own files (including the web app manifest and icons
+  that let you install Studio on a phone or tablet; installing changes nothing about
+  what Studio can reach).
 - We tested this in headless Chromium: with the camera running and the daemon connected,
   the only host the page contacted was Studio's own.
 
