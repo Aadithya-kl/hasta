@@ -48,6 +48,9 @@ import {
 } from '@hasta/pack';
 
 const EXAMPLES = fileURLToPath(new URL('../packs/examples/', import.meta.url));
+// The registry is seeded with the same packs under the project's own author handle
+// (RFC 0002). They are generated together so the two copies never drift apart.
+const COMMUNITY = fileURLToPath(new URL('../packs/community/hasta/', import.meta.url));
 const CREATED = new Date('2026-12-12T00:00:00.000Z');
 const NOTE =
   'The templates in this pack were generated from a synthetic hand model, not recorded from a person. They work, but re-recording each gesture in Hasta Studio (Gestures → Re-record) will make recognition more reliable for your hand and camera.';
@@ -207,8 +210,10 @@ describe('example packs', () => {
     const text = serializePack(build());
 
     it(`${file} is up to date (run pnpm examples:generate)`, () => {
-      if (process.env.HASTA_WRITE_EXAMPLES === '1') writeFileSync(EXAMPLES + file, text);
-      expect(readFileSync(EXAMPLES + file, 'utf8')).toBe(text);
+      for (const dir of [EXAMPLES, COMMUNITY]) {
+        if (process.env.HASTA_WRITE_EXAMPLES === '1') writeFileSync(dir + file, text);
+        expect(readFileSync(dir + file, 'utf8')).toBe(text);
+      }
     });
 
     it(`${file} is valid`, () => {

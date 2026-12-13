@@ -30,6 +30,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Lint (ESLint + Prettier)
         run: pnpm lint
+      # Two steps rather than one multi-line script: on Windows, PowerShell would only
+      # report the exit code of the last line.
+      - name: Community packs follow the registry rules (hasta-pack)
+        run: pnpm hasta-pack validate --registry packs/community
+      - name: Pack index and catalogue are up to date (hasta-pack)
+        run: pnpm hasta-pack index packs/community --check
       - name: Typecheck
         run: pnpm typecheck
       - name: Test (Vitest)

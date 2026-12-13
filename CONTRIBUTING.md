@@ -146,11 +146,13 @@ They are listed in `.vscode/extensions.json`.
 | `packages/tracker`     | Wrapper around the MediaPipe HandLandmarker, running in a web worker.              | TypeScript |
 | `packages/pack`        | The `.hasta` pack schema and validation.                                           | TypeScript |
 | `packages/adapter-sdk` | The `Adapter` interface and the WebSocket `DaemonClient`.                          | TypeScript |
+| `packages/cli`         | `hasta-pack`: validate, format, describe and index packs from the command line.    | TypeScript |
 | `apps/studio`          | The Studio web app: record, test, tune, map and export packs (React and Vite).     | TypeScript |
 | `daemon/`              | Local WebSocket server that turns allow-listed commands into input (pynput).       | Python     |
 | `adapters/os-input`    | Adapter for general keyboard and mouse actions.                                    | TypeScript |
 | `adapters/presenter`   | Adapter for slide presentations.                                                   | TypeScript |
 | `packs/examples`       | Example gesture packs.                                                             | JSON       |
+| `packs/community`      | The community pack registry: packs shared by pull request.                         | JSON       |
 | `docs/`                | Protocol, RFCs, adapter guide, accessibility notes.                                | Markdown   |
 | `scripts/`             | Repository scripts, such as `fetch-models`.                                        | JavaScript |
 
@@ -173,12 +175,28 @@ are looking for co-maintainers.
 
 ### Gesture packs
 
-- **What to do:** Record and share a useful gesture pack, improve the example packs, or
-  improve pack validation.
-- **Where:** `packs/`, `packages/pack`. Read [docs/rfcs/0001-pack-format.md](docs/rfcs/0001-pack-format.md).
+- **What to do:** Record and share a useful gesture pack in the community registry,
+  improve the example packs, or improve pack validation and the `hasta-pack` tool.
+- **Where:** `packs/community`, `packs/examples`, `packages/pack`, `packages/cli`. Read
+  [docs/rfcs/0001-pack-format.md](docs/rfcs/0001-pack-format.md) (the format) and
+  [docs/rfcs/0002-pack-registry.md](docs/rfcs/0002-pack-registry.md) (the registry).
+- **How to share a pack:** export it from Studio, save it as
+  `packs/community/<your-github-username>/<pack-id>.hasta`, then run:
+
+  ```bash
+  pnpm hasta-pack fmt packs/community/<you>/<pack-id>.hasta
+  pnpm hasta-pack validate --registry packs/community
+  pnpm hasta-pack index packs/community
+  ```
+
+  Commit the pack with the updated `packs/index.json` and `packs/CATALOGUE.md`, and open
+  a pull request titled `pack: <pack name>`. The full steps are in
+  [packs/community/README.md](packs/community/README.md).
+
 - **Reviewed by:** Gesture packs lane maintainers.
-- **Note:** Packs are licensed CC BY 4.0 by default. A pack holds hand-shape numbers only,
-  but only share one if you are happy for those numbers to be public.
+- **Note:** Registry packs must use CC-BY-4.0 (the default), CC-BY-SA-4.0, CC0-1.0 or
+  Apache-2.0. A pack holds hand-shape numbers only, but only share one if you are happy
+  for those numbers to be public, and only record your own hands.
 
 ### Models and recogniser
 
@@ -252,7 +270,8 @@ are looking for co-maintainers.
 5. **Open a pull request** and fill in the template. Give it a Conventional Commit title.
    Keep pull requests small and focused. Several small ones are easier to review than one
    big one.
-6. **CI** runs lint, typecheck, tests and a Studio build on **Windows, macOS and Linux**,
+6. **CI** runs lint, typecheck, tests, the community pack checks (`hasta-pack`) and a
+   Studio build on **Windows, macOS and Linux**,
    and the daemon tests on Python 3.11 and 3.13. All checks must pass before merging.
 7. **Review.** A lane maintainer reviews your pull request. Normal changes wait at least 72
    hours for objections. Changes that touch privacy or safety wait 1 week. Reviewers

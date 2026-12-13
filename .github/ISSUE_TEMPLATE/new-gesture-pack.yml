@@ -8,6 +8,8 @@ body:
       value: |
         A gesture pack holds normalised hand-landmark numbers, bindings and metadata. It never holds images. See [RFC 0001](https://github.com/Aadithya-kl/hasta/blob/main/docs/rfcs/0001-pack-format.md).
 
+        **Ready to share a finished pack?** You do not need this issue: add it to the community registry with a pull request, as `packs/community/<your-github-username>/<pack-id>.hasta`, and run `pnpm hasta-pack validate --registry packs/community` and `pnpm hasta-pack index packs/community` first. The steps are in [packs/community/README.md](https://github.com/Aadithya-kl/hasta/blob/main/packs/community/README.md) and the rules in [RFC 0002](https://github.com/Aadithya-kl/hasta/blob/main/docs/rfcs/0002-pack-registry.md). Use this issue to propose a pack idea, ask for help, or share a file if you cannot open a pull request.
+
         **Privacy reminder:** Do not attach webcam images or videos of yourself. Attach a .hasta pack only if you are happy to share hand-shape numbers publicly.
   - type: input
     id: name
@@ -48,11 +50,13 @@ body:
     id: license
     attributes:
       label: Licence
-      description: Packs are CC BY 4.0 by default.
+      description: Packs are CC BY 4.0 by default. The community registry accepts the four licences below.
       options:
         - CC-BY-4.0 (default)
+        - CC-BY-SA-4.0
         - CC0-1.0
-        - Another SPDX licence (say which below)
+        - Apache-2.0
+        - Another SPDX licence (say which below; it cannot go in the community registry)
     validations:
       required: true
   - type: textarea
@@ -64,7 +68,7 @@ body:
     id: attachment
     attributes:
       label: Pack file
-      description: Optional. Drag your .hasta file here (rename it to .txt or zip it if GitHub refuses the extension), or say that you will open a pull request into packs/.
+      description: Optional. Drag your .hasta file here (rename it to .txt or zip it if GitHub refuses the extension), or say that you will open a pull request into packs/community/.
   - type: checkboxes
     id: checks
     attributes:
@@ -73,4 +77,6 @@ body:
         - label: The pack contains no images or video, and I am happy to share its hand-shape numbers publicly.
           required: true
         - label: I recorded the gestures myself, or have permission from the person who did.
+          required: true
+        - label: The name, labels, description and notes contain no personal information I do not want to publish.
           required: true

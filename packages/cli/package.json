@@ -1,0 +1,25 @@
+{
+  "name": "@hasta/cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "hasta-pack: validate, format, describe and index .hasta gesture packs from the command line.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "hasta-pack": "./bin/hasta-pack.mjs"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hasta/pack": "workspace:*"
+  }
+}

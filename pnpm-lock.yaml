@@ -20,6 +20,9 @@ importers:
       '@hasta/adapter-sdk':
         specifier: workspace:*
         version: link:packages/adapter-sdk
+      '@hasta/cli':
+        specifier: workspace:*
+        version: link:packages/cli
       '@hasta/core':
         specifier: workspace:*
         version: link:packages/core
@@ -116,6 +119,12 @@ importers:
         version: 8.4.2(@types/node@26.6.12)
 
   packages/adapter-sdk: {}
+
+  packages/cli:
+    dependencies:
+      '@hasta/pack':
+        specifier: workspace:*
+        version: link:../pack
 
   packages/core: {}
 

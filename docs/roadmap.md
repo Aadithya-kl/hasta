@@ -22,7 +22,7 @@ files a person can read, and through public pull requests a person can review.
   import it. A future, explicit, user-initiated "browse" button is a separate RFC.
 - **`hasta-pack` command-line tool** (`packages/cli`): `validate`, `info`, `index`,
   `fmt`. CI uses it, and pack authors can run it before opening a pull request.
-- RFC 0002: registry, namespaced ids (`author/pack-id`) and checksums.
+- [RFC 0002](rfcs/0002-pack-registry.md): registry, namespaced ids (`author/pack-id`) and checksums.
 
 ## Phase 2: the Commons (opt-in gesture data)
 
