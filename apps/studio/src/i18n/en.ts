@@ -41,6 +41,7 @@ export const en = {
   'status.disarmed': 'Not armed',
   'status.always': 'Always on',
   'status.unsaved': 'Unsaved changes',
+  'status.notExported': 'Not exported',
 
   'camera.heading': 'Camera',
   'camera.start': 'Start camera',
@@ -192,6 +193,33 @@ export const en = {
   'pack.replaceConfirm': 'Replace the current pack? Unsaved gestures will be lost.',
   'pack.new': 'Start a new empty pack',
   'pack.unsavedWarning': 'You have unsaved gestures. Export a pack to keep them.',
+  'pack.keptWarning':
+    'Your gestures are kept on this device, but not exported. Export a pack as a backup.',
+
+  'memory.heading': 'Remember on this device',
+  'memory.explain':
+    'Off unless you turn it on. When it is on, Studio keeps the current pack in this browser’s storage on this device, so it is still here next time you open Studio: the pack name, settings, gestures as normalised hand-point numbers, actions and notes. That is the same as an exported .hasta file. It never includes pictures or video, and it is never sent anywhere.',
+  'memory.sharedDevice':
+    'Anyone who uses this browser on this device can open Studio and see the pack. Turning this off deletes what is stored.',
+  'memory.toggle': 'Remember on this device (hand-point numbers only)',
+  'memory.forget': 'Forget everything on this device',
+  'memory.forgetConfirm':
+    'Delete everything Studio has stored on this device? The pack on screen stays until you close Studio, so export it first if you want to keep it.',
+  'memory.offConfirm':
+    'Stop remembering, and delete the pack stored on this device? The pack on screen stays until you close Studio.',
+  'memory.on': 'Studio now remembers this pack on this device.',
+  'memory.off': 'Studio no longer remembers anything on this device. The stored pack was deleted.',
+  'memory.forgotten': 'Everything Studio stored on this device has been deleted.',
+  'memory.restored': 'Restored your pack from this device: “{name}”.',
+  'memory.restoreFailed':
+    'The pack stored on this device could not be loaded. The Pack section explains why.',
+  'memory.problems':
+    'The pack stored on this device could not be loaded, so Studio started with a new pack. The stored copy stays until you change the pack or choose “Forget everything on this device”:',
+  'memory.notKept':
+    'Your latest changes are not kept on this device until this is fixed: {message}',
+  'memory.unavailable':
+    'This browser does not let Studio store anything on this device, so this setting is not available.',
+  'memory.error': 'Could not use this device’s storage: {message}',
 
   'connect.heading': 'Connect to the daemon',
   'connect.help':

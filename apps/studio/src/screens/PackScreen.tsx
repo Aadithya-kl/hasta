@@ -13,6 +13,7 @@ import presenterText from '../../../../packs/examples/one-hand-presenter.hasta?r
 import mediaText from '../../../../packs/examples/media-controls.hasta?raw';
 import { t } from '../i18n';
 import { defaultPack, useStudio } from '../state/studio-context';
+import { DeviceMemoryCard } from './DeviceMemoryCard';
 
 // Parsed once: they ship with Studio, so they are known to be valid.
 const EXAMPLES = [presenterText, mediaText].flatMap((text) => {
@@ -188,6 +189,8 @@ export function PackScreen() {
         />
         <span className="hint">{t('pack.importDrop')}</span>
       </div>
+
+      <DeviceMemoryCard />
 
       {/* Always mounted, so screen readers announce the message when it appears. */}
       <p className={message ? 'notice' : 'visually-hidden'} role="status">

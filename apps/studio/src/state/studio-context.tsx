@@ -11,12 +11,16 @@ import {
 import { createPack, type Pack } from '@hasta/pack';
 import { t } from '../i18n';
 import { Runtime, type Snapshot } from '../runtime/runtime';
+import { useDeviceMemory, type DeviceMemory } from './device-memory';
+import { defaultDeviceStore, type DeviceStore } from './device-store';
 import { packReducer, type PackAction, type PackState } from './pack-reducer';
 
 interface StudioContextValue {
   state: PackState;
   dispatch: Dispatch<PackAction>;
   runtime: Runtime;
+  /** The opt-in "remember on this device" setting. */
+  memory: DeviceMemory;
 }
 
 const StudioContext = createContext<StudioContextValue | null>(null);
@@ -28,9 +32,12 @@ export function defaultPack(): Pack {
 export function StudioProvider({
   children,
   runtime: given,
+  store: givenStore,
 }: {
   children: ReactNode;
   runtime?: Runtime;
+  /** Where "remember on this device" keeps the pack. Defaults to IndexedDB; null for none. */
+  store?: DeviceStore | null;
 }) {
   const [state, dispatch] = useReducer(packReducer, undefined, () => ({
     pack: given?.getPack() ?? defaultPack(),
@@ -38,6 +45,8 @@ export function StudioProvider({
   }));
   // Created once; a lazy useState initialiser is the idiomatic "instance per mount".
   const [runtime] = useState(() => given ?? new Runtime(state.pack));
+  const [store] = useState(() => (givenStore === undefined ? defaultDeviceStore() : givenStore));
+  const memory = useDeviceMemory(store, state, dispatch);
 
   // Keep the engine in step with the pack.
   useEffect(() => {
@@ -45,7 +54,9 @@ export function StudioProvider({
   }, [runtime, state.pack]);
 
   return (
-    <StudioContext.Provider value={{ state, dispatch, runtime }}>{children}</StudioContext.Provider>
+    <StudioContext.Provider value={{ state, dispatch, runtime, memory }}>
+      {children}
+    </StudioContext.Provider>
   );
 }
 
