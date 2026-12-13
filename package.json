@@ -18,11 +18,11 @@
     "typecheck": "pnpm -r run typecheck && tsc --noEmit -p embedded/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "examples:generate": "HASTA_WRITE_EXAMPLES=1 vitest run scripts/example-packs.test.ts && node packages/cli/bin/hasta-pack.mjs index packs/community",
+    "examples:generate": "node scripts/vitest-with-env.mjs HASTA_WRITE_EXAMPLES=1 -- scripts/example-packs.test.ts && node packages/cli/bin/hasta-pack.mjs index packs/community",
     "hasta-pack": "node packages/cli/bin/hasta-pack.mjs",
     "packs:check": "node packages/cli/bin/hasta-pack.mjs validate --registry packs/community && node packages/cli/bin/hasta-pack.mjs index packs/community --check",
     "embedded:export": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./embedded/tools/register.mjs embedded/tools/export-pack.ts",
-    "embedded:golden": "HASTA_WRITE_GOLDEN=1 vitest run embedded/golden.test.ts"
+    "embedded:golden": "node scripts/vitest-with-env.mjs HASTA_WRITE_GOLDEN=1 -- embedded/golden.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
