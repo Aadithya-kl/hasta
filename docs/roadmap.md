@@ -9,7 +9,7 @@ Design rule for every phase: **prefer choices that are easy to undo.** No server
 accounts, no telemetry and no new network access from Studio. Anything shared goes through
 files a person can read, and through public pull requests a person can review.
 
-## Phase 1: share and remember
+## Phase 1: share and remember (done)
 
 - **Opt-in "remember on this device"** (landmarks only). Off by default. One switch turns it
   on, one button forgets everything. It stores the current pack in IndexedDB on this
@@ -24,13 +24,13 @@ files a person can read, and through public pull requests a person can review.
   `fmt`. CI uses it, and pack authors can run it before opening a pull request.
 - [RFC 0002](rfcs/0002-pack-registry.md): registry, namespaced ids (`author/pack-id`) and checksums.
 
-## Phase 2: the Commons (opt-in gesture data)
+## Phase 2: the Commons (opt-in gesture data) (done in Studio; dataset repository pending)
 
 - RFC 0003: consent, what is collected, licences (CC0 or CC BY 4.0, chosen by the
   contributor), withdrawal, and what is never collected (images, video, health or ability
   labels, device ids, precise timestamps).
 - **Contribution bundles.** Studio exports a `.hasta-contrib` file: normalised landmark
-  samples of chosen gestures, the gesture names, the licence, and a consent record the
+  samples of chosen gestures, what each is meant to be (from a fixed list, never the person's own gesture names), the licence, and a consent record the
   person ticked themselves. Studio shows exactly what is inside before saving. Nothing is
   uploaded by Studio. People submit the file by pull request to a dataset repository or
   folder.
