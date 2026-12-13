@@ -9,8 +9,12 @@ community owned, and is built for anyone who wants to use a computer without tou
 presenters, cooks with messy hands, people for whom keyboards and mice are tiring or painful,
 and tinkerers.
 
-> **Status: Phase 0 (foundation) done; Phase 1 under way, see the [roadmap](docs/roadmap.md).** Studio, the recogniser, the pack format and the input
-> daemon work end to end. Expect rough edges; see [the Phase 0 report](docs/phase-0-report.md).
+> **Status:** Phases 0–4 of the [roadmap](docs/roadmap.md) are built: Studio, the
+> recogniser, packs and the daemon (Phase 0); opt-in on-device memory, a community pack
+> registry and the `hasta-pack` tool (1); Commons contributions (2); an installable app for
+> phones and tablets (3); and `hasta-lite`, the recogniser in C for microcontrollers (4).
+> Nothing has been tested on real hardware by the maintainers yet; see
+> [the progress report](docs/phase-1-4-report.md) for what is verified and what is not.
 
 ![Hasta Studio: camera with hand points on the left, gesture list on the right](docs/images/studio.png)
 

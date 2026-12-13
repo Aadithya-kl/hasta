@@ -37,7 +37,7 @@ files a person can read, and through public pull requests a person can review.
 - A schema, a validator (`hasta-pack validate` understands bundles), CI checks, and a
   datasheet describing the dataset honestly.
 
-## Phase 3: mobile
+## Phase 3: mobile (step 1 done)
 
 - **Studio as an installable Progressive Web App:** a manifest, icons, offline cache,
   layouts that work on phones and tablets, front and back camera switching, and touch
@@ -49,7 +49,7 @@ files a person can read, and through public pull requests a person can review.
   phone acting as a camera for the desktop daemon), including the security model for
   anything beyond `127.0.0.1`. Design only in this phase.
 
-## Phase 4: embedded (TinyML)
+## Phase 4: embedded (TinyML) (done; not yet run on a microcontroller)
 
 Status: the library, exporter and golden vectors below are built; see
 [embedded/README.md](../embedded/README.md). A landmark model on a microcontroller is
