@@ -9,6 +9,7 @@ export default defineConfig({
       'adapters/**/*.test.ts',
       'apps/**/*.test.{ts,tsx}',
       'scripts/**/*.test.ts',
+      'embedded/**/*.test.ts',
     ],
     environment: 'node',
   },
