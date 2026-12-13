@@ -72,9 +72,11 @@ Details, including where the hand model comes from: [docs/privacy.md](docs/priva
 | [`packages/tracker`](packages/tracker)         | Camera and MediaPipe hand tracking in a Web Worker. The only code that sees frames.          |
 | [`packages/pack`](packages/pack)               | The `.hasta` pack format: JSON Schema, validation with readable errors, migrations.          |
 | [`packages/adapter-sdk`](packages/adapter-sdk) | Write adapters (gesture actions) and talk to the daemon.                                     |
+| [`packages/cli`](packages/cli)                 | `hasta-pack`: validate, format, describe and index packs (`pnpm hasta-pack --help`).         |
 | [`adapters/`](adapters)                        | Built-in adapters: `os-input` (keys, clicks, scrolling) and `presenter` (slides).            |
 | [`daemon/`](daemon)                            | `hasta-daemon` (Python): turns allow-listed actions into key presses, on this computer only. |
 | [`packs/examples`](packs/examples)             | Example packs: a one-hand presenter and media controls.                                      |
+| [`packs/community`](packs/community)           | Community packs, added by pull request. Browse them in [the catalogue](packs/CATALOGUE.md).  |
 | [`docs/`](docs)                                | Architecture, protocol, pack format RFC, privacy, accessibility, contributor guides.         |
 
 ## Contributing

@@ -77,15 +77,18 @@ just cannot press keys.
 | `packages/tracker`     | `@hasta/tracker`           | Camera, MediaPipe Hand Landmarker (worker or main thread), conversion.  |
 | `packages/pack`        | `@hasta/pack`              | The `.hasta` format: types, JSON Schema, validation, load/save.         |
 | `packages/adapter-sdk` | `@hasta/adapter-sdk`       | The `Adapter` interface, command checks and the `DaemonClient`.         |
+| `packages/cli`         | `@hasta/cli`               | `hasta-pack`: validate, format, describe and index packs.               |
 | `adapters/os-input`    | `@hasta/adapter-os-input`  | Reference adapter: press a key, a shortcut, click, scroll.              |
 | `adapters/presenter`   | `@hasta/adapter-presenter` | Slides adapter built on os-input's helpers.                             |
 | `apps/studio`          | `@hasta/studio`            | The React + Vite web app.                                               |
 | `daemon/`              | `hasta-daemon` (Python)    | Localhost WebSocket server that turns allow-listed commands into input. |
 | `packs/examples`       |                            | Example packs, generated from synthetic hands by a script.              |
+| `packs/community`      |                            | The community pack registry (RFC 0002), plus generated index files.     |
 | `scripts/`             |                            | `fetch-models.mjs` and the example-pack generator/test.                 |
 
 All TypeScript packages are source-only (`"main": "./src/index.ts"`); there is no
-separate build step for libraries. Vite bundles them into Studio.
+separate build step for libraries. Vite bundles them into Studio, and the `hasta-pack`
+command runs them directly in Node (section 5.1).
 
 ## 3. `packages/core`: the recogniser
 
@@ -340,6 +343,42 @@ Defaults used by Studio: a new pack has `mirror: true`, `gestureSize: 1`, activa
 comment at the top of `types.ts` says so). A breaking change means a new schema version
 and a migration; follow the steps at the top of `migrate.ts`.
 
+### 5.1 `packages/cli`: the `hasta-pack` command
+
+`hasta-pack` checks and indexes packs for authors and for CI. Run it from the repository
+root as `pnpm hasta-pack <command>` (`--help` lists everything).
+
+| Command    | What it does                                                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate` | `parsePack` / `parseContribution` on files or folders. `--canonical` also requires the standard layout; `--registry` the RFC 0002 rules. |
+| `fmt`      | Rewrites files as `serializePack` / `serializeContribution` would (`--check` only reports).                                              |
+| `info`     | Plain-English summary of a pack or Commons bundle, without landmark numbers.                                                             |
+| `index`    | Builds `packs/index.json` and `packs/CATALOGUE.md` from `packs/community` (`--check` compares instead of writing).                       |
+
+Exit codes: 0 fine, 1 a file has problems or the generated files are stale, 2 wrong usage.
+
+**How it runs without a build step.** `bin/hasta-pack.mjs` is plain JavaScript. It checks
+`process.features.typescript` (Node 22.18 and later strip TypeScript types natively),
+registers `bin/resolve-ts.mjs`, a resolve hook that maps the workspace's extensionless
+relative imports (`./types`) to `.ts` files, and then imports `src/main.ts`. Because Node
+only strips types, `packages/cli/tsconfig.json` sets `erasableSyntaxOnly`, which makes
+`tsc` reject enums and other syntax that would need compiling. `src/bin.test.ts` starts the
+real executable in a child process, so CI proves this works on Windows, macOS and Linux.
+
+| File                | Job                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `args.ts`           | A small argument parser; unknown options are errors.                                               |
+| `pack-file.ts`      | Reads a file (5 MiB limit before reading), decides pack or bundle by extension, runs the checks.   |
+| `registry-rules.ts` | Author handles, the licence allow-list, file placement and name, and e-mail warnings.              |
+| `layout.ts`         | The standard-layout check, with a hint for CRLF line endings.                                      |
+| `index-builder.ts`  | Deterministic index and catalogue (code-unit sorting, no timestamps, `/` paths, escaped Markdown). |
+| `commands/*.ts`     | One file per command; each core function is pure or works on paths, and returns an exit code.      |
+| `io.ts`             | Output and exit codes. Control characters are replaced before printing, as pack text is untrusted. |
+
+**Where to change things:** registry rules in `registry-rules.ts` and RFC 0002 together;
+index fields in `index-builder.ts` and RFC 0002 section 6 (bump `INDEX_VERSION` if a
+field changes meaning).
+
 ## 6. `packages/adapter-sdk` and the adapters
 
 | File          | Main exports                                                                                                                        |
@@ -523,11 +562,12 @@ language, copy `en.ts`, translate the values and register it in `i18n/index.ts`.
 None of the following exists today. This section only says where each would plug in, so
 that today's code does not paint us into a corner.
 
-- **Pack registry (not built yet).** RFC 0001 section 12 plans namespaced ids
-  (`author/pack-id`), signatures and checksums. The id pattern lives in the schema and
-  `validate.ts`; a registry client would sit beside the import code in `PackScreen.tsx`,
-  and must go through `parsePack` like any file. Registry metadata could use the pack's
-  `extensions` object until a schema version adds real fields.
+- **Browsing the pack registry from Studio (not built yet).** The registry itself exists
+  (RFC 0002, `packs/community`, section 5.1), but Studio deliberately does not contact it:
+  people download a file and import it. A future, user-started browse button needs its
+  own RFC; it would read `packs/index.json`, check the SHA-256 before import, sit beside
+  the import code in `PackScreen.tsx`, and go through `parsePack` like any file.
+  Signatures are future work in RFC 0002.
 - **Dataset contributions, "the Commons" (not built yet).** Opt-in sharing of gesture data,
   to start with its own consent-focused RFC. It would be a separate, explicit export
   step from Studio. It must never be wired into the recognition path, and it must follow
@@ -556,21 +596,22 @@ Linux (Python 3.11 and 3.13), plus lint, typecheck and a Studio build.
 
 ### 10.1 TypeScript suites
 
-| File                                                                          | Covers                                                                                                                                                                                         |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core/src/normalise.test.ts`                                         | Translation, scale and combined invariance; wrist at origin and palm size 1; rotation kept; left-hand mirroring on/off; degenerate hands; isotropic conversion.                                |
-| `packages/core/src/static-recogniser.test.ts`                                 | Each pose recognised in at least 95 % of 200 noisy samples; random noise rejected; fewer than 5 % of random hand-like poses accepted; thresholds; ambiguity; handedness.                       |
-| `packages/core/src/dynamic.test.ts`                                           | DTW basics; the same swipe at 250-1500 ms; six movements told apart at different speeds and sizes; opposite swipes; fidgeting rejected; segmenter splits and ignores rest noise; gesture size. |
-| `packages/core/src/engine.test.ts`                                            | Hold, release to re-arm, repeat, cooldown, still-only static scoring; one fire per swipe; return-stroke suppression; arming, disarming, idle timeout, kill/resume; robustness.                 |
-| `packages/tracker/src/convert.test.ts`                                        | Selfie mirroring, isotropic scaling, display coordinates, anatomical hand labels, dropped hands, no mutation.                                                                                  |
-| `packages/tracker/src/network-guard.test.ts`                                  | Telemetry blocked, allow-lists, relative URLs, single install.                                                                                                                                 |
-| `packages/tracker/src/stats.test.ts`                                          | Strictly increasing timestamps and the FPS meter.                                                                                                                                              |
-| `packages/pack/src/pack.test.ts`                                              | Valid packs, readable errors for broken ones, cross-reference rules, 5 MB limit, lossless and byte-stable round trips, helpers.                                                                |
-| `packages/adapter-sdk/src/sdk.test.ts`                                        | `DaemonClient` against a fake socket (pairing, wrong token, pushed status, dropped connection, timeout); command checks; adapters; pairing helpers.                                            |
-| `adapters/os-input/src/index.test.ts`, `adapters/presenter/src/index.test.ts` | Each action produces the right, allow-listed commands; unsafe shortcuts refused.                                                                                                               |
-| `apps/studio/src/state/pack-reducer.test.ts`                                  | Dirty flag, cascading removals, control gestures, binding order, settings.                                                                                                                     |
-| `apps/studio/src/screens/PackScreen.test.tsx`                                 | Import errors and example packs (jsdom, React Testing Library).                                                                                                                                |
-| `scripts/example-packs.test.ts`                                               | The committed example packs are up to date and valid, and the presenter pack works end to end on synthetic gestures.                                                                           |
+| File                                                                          | Covers                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core/src/normalise.test.ts`                                         | Translation, scale and combined invariance; wrist at origin and palm size 1; rotation kept; left-hand mirroring on/off; degenerate hands; isotropic conversion.                                                                                          |
+| `packages/core/src/static-recogniser.test.ts`                                 | Each pose recognised in at least 95 % of 200 noisy samples; random noise rejected; fewer than 5 % of random hand-like poses accepted; thresholds; ambiguity; handedness.                                                                                 |
+| `packages/core/src/dynamic.test.ts`                                           | DTW basics; the same swipe at 250-1500 ms; six movements told apart at different speeds and sizes; opposite swipes; fidgeting rejected; segmenter splits and ignores rest noise; gesture size.                                                           |
+| `packages/core/src/engine.test.ts`                                            | Hold, release to re-arm, repeat, cooldown, still-only static scoring; one fire per swipe; return-stroke suppression; arming, disarming, idle timeout, kill/resume; robustness.                                                                           |
+| `packages/tracker/src/convert.test.ts`                                        | Selfie mirroring, isotropic scaling, display coordinates, anatomical hand labels, dropped hands, no mutation.                                                                                                                                            |
+| `packages/tracker/src/network-guard.test.ts`                                  | Telemetry blocked, allow-lists, relative URLs, single install.                                                                                                                                                                                           |
+| `packages/tracker/src/stats.test.ts`                                          | Strictly increasing timestamps and the FPS meter.                                                                                                                                                                                                        |
+| `packages/pack/src/pack.test.ts`                                              | Valid packs, readable errors for broken ones, cross-reference rules, 5 MB limit, lossless and byte-stable round trips, helpers.                                                                                                                          |
+| `packages/adapter-sdk/src/sdk.test.ts`                                        | `DaemonClient` against a fake socket (pairing, wrong token, pushed status, dropped connection, timeout); command checks; adapters; pairing helpers.                                                                                                      |
+| `adapters/os-input/src/index.test.ts`, `adapters/presenter/src/index.test.ts` | Each action produces the right, allow-listed commands; unsafe shortcuts refused.                                                                                                                                                                         |
+| `apps/studio/src/state/pack-reducer.test.ts`                                  | Dirty flag, cascading removals, control gestures, binding order, settings.                                                                                                                                                                               |
+| `apps/studio/src/screens/PackScreen.test.tsx`                                 | Import errors and example packs (jsdom, React Testing Library).                                                                                                                                                                                          |
+| `packages/cli/src/**/*.test.ts`                                               | Argument parsing, registry rules (placement, names, licences, layout, CRLF), deterministic index and escaped catalogue, each command on temp folders with valid, broken and non-canonical packs and bundles, and the real executable in a child process. |
+| `scripts/example-packs.test.ts`                                               | The committed example packs (and their copies in `packs/community/hasta`) are up to date and valid, and the presenter pack works end to end on synthetic gestures.                                                                                       |
 
 ### 10.2 Synthetic hands
 
