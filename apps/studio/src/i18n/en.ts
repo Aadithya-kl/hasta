@@ -66,6 +66,8 @@ export const en = {
   'camera.loading': 'Loading the hand tracker…',
   'camera.videoLabel': 'Your camera picture with the tracked hand drawn on top',
   'camera.overlay': 'Show hand points',
+  'camera.trackerLoadFailed':
+    'The hand tracker could not be loaded. If you are offline, connect once and open Studio again so it can keep a copy for offline use.',
   'camera.missingModel':
     'The hand model is missing. Run “pnpm fetch-models” in the project folder, then reload.',
 

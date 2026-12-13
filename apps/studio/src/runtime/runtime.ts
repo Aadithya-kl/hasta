@@ -241,7 +241,11 @@ export class Runtime {
           ? error.message
           : /model|fetch|404|wasm/i.test(String(error))
             ? t('camera.missingModel')
-            : String(error instanceof Error ? error.message : error);
+            : error instanceof Error
+              ? error.message
+              : // A failed script or worker load rejects with a bare Event ("[object Event]"):
+                // most often the tracker files could not be loaded (offline before first use).
+                t('camera.trackerLoadFailed');
       this.update({ camera: 'error', cameraError: message });
     }
   }
