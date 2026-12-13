@@ -429,37 +429,11 @@ so reload is not available on macOS. Closing a tab is out of scope.
 
 ## 14. Opt-in "remember on this device" (landmarks only)
 
-**Labels:** `good first issue`, `help wanted`, `studio`, `privacy`, `phase-1`
-
-**Scope**
-
-Today Studio forgets everything when the tab closes, unless you export a pack. Add an
-**opt-in** setting, off by default, that saves the current pack in the browser's IndexedDB
-on this device and loads it again next time. What is saved is exactly the `.hasta` pack
-(landmark numbers, gestures, bindings), never camera frames or images. RFC 0001 lists this
-as Phase 1 future work. This touches privacy, so the pull request waits 1 week for review.
-
-**Acceptance criteria**
-
-- [ ] A clearly labelled setting, **off by default**, explains in plain words what is
-      stored and where.
-- [ ] When on, the pack is saved to IndexedDB using the existing pack serialisation, and
-      loaded and validated with the existing pack validation on start-up.
-- [ ] A "Forget everything on this device" button deletes all stored data, with a
-      confirmation, and works even when the setting is off.
-- [ ] Nothing is written when the setting is off (tested).
-- [ ] No images, video or camera frames are ever stored (tested by checking what is
-      written).
-- [ ] Turning the setting off asks whether to delete what is stored.
-- [ ] Passes the accessibility checklist in CONTRIBUTING.md.
-
-**Pointers**
-
-- `docs/rfcs/0001-pack-format.md` (section 12, Future work)
-- `packages/pack/src/serialize.ts`, `packages/pack/src/validate.ts`
-- `apps/studio/src/state/studio-context.tsx`, `apps/studio/src/state/pack-reducer.ts`
-- `apps/studio/src/screens/PackScreen.tsx`
-- CONTRIBUTING.md, "The privacy promise"
+**Done.** Shipped in Phase 1: a switch on Studio's Pack screen, off by default, keeps the
+current pack in IndexedDB on this device, and "Forget everything on this device" deletes
+it. See [privacy.md](privacy.md#what-data-exists-and-where) and
+`apps/studio/src/state/device-store.ts`, `device-memory.ts` and
+`screens/DeviceMemoryCard.tsx`. Follow-ups are welcome as new issues.
 
 ---
 

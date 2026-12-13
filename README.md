@@ -53,6 +53,9 @@ the daemon runs. Actions stay stopped until you press Resume in Studio.
   not even to the Hasta daemon on your own computer.
 - **Only numbers exist outside the tracker:** 21 points per hand. They stay in memory and
   are forgotten when you close Studio, unless you export a pack.
+- **Remembering is opt-in.** If you turn on "Remember on this device" (off by default),
+  Studio keeps your current pack, exactly what an export would contain, in this browser's
+  storage on this device only. "Forget everything on this device" deletes it.
 - **Packs contain no pictures.** A `.hasta` file holds gesture templates as normalised
   hand-point numbers, the actions you chose, and whatever name and notes you typed.
 - **Nothing phones home.** Studio only talks to its own address and to the daemon on

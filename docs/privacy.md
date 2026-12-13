@@ -13,7 +13,7 @@ These are non-negotiable for every contribution:
 
 1. **Camera frames and images are never written to disk or sent over the network.** Only
    landmark numbers exist outside the tracker, and only in memory unless the user exports a
-   pack.
+   pack or turns on "remember on this device".
 2. **Packs store gesture templates as normalised landmarks only. No images.**
 3. **A global kill switch.** One key in Studio (Esc) and one hotkey in the daemon
    (Ctrl+Shift+F12) stop all actions immediately.
@@ -29,14 +29,38 @@ These are non-negotiable for every contribution:
 | Camera frames                        | Inside `packages/tracker` only: video element → `ImageBitmap` → hand landmarker. | **Never.** Each bitmap is closed right after use. |
 | Hand landmarks (21 points × x, y, z) | In memory in Studio: smoothing, recognition, the overlay.                        | Never, unless you export a pack.                  |
 | Gesture templates                    | In memory in Studio, normalised (wrist at 0, scaled by palm size, 4 decimals).   | Only inside a `.hasta` file you export and share. |
-| Your pack (names, actions, notes)    | In memory in Studio.                                                             | Only if you export it. Studio does not save it.   |
+| Your pack (names, actions, notes)    | In memory in Studio. If you opt in, also in this browser's IndexedDB.            | Only if you export it.                            |
 | Actions ("press Right arrow")        | Sent from Studio to the daemon on `127.0.0.1`.                                   | No: the daemon only listens on this computer.     |
 | Pairing token                        | Daemon memory and Studio memory (masked on screen).                              | No. Never written to disk or logs.                |
 
-Studio uses no cookies, no `localStorage`, no IndexedDB and no analytics. When you close
-or reload the page, everything you recorded is gone, which is why Studio warns you about
-unsaved gestures. (An opt-in "remember on this device", for landmarks only, is planned for
-Phase 1. See [good-first-issues.md](good-first-issues.md).)
+Studio uses no cookies, no `localStorage` and no analytics. By default it uses no
+IndexedDB either: when you close or reload the page, everything you recorded is gone, which
+is why Studio warns you about unsaved gestures.
+
+**Opt-in: remember on this device.** On the Pack screen there is a switch, off by default,
+labelled "Remember on this device (hand-point numbers only)". When you turn it on, Studio
+keeps the current pack in this browser's IndexedDB (database `hasta-studio`), on this
+device only, and loads it again next time:
+
+- What is stored is exactly the `.hasta` text an export would write (pack name,
+  description, author name, licence, settings, normalised landmark templates, actions and
+  notes), plus one yes/no flag saying whether it has been exported. Nothing else: no
+  pictures or video, no camera names or ids, no pairing token, nothing else from the
+  tracker.
+- It is written about half a second after each change, and only while the switch is on.
+  Starting Studio with the switch off writes nothing, not even an empty database.
+- On start-up the stored text goes through the same validation and migration as an
+  imported file. If it is not valid, Studio shows why and starts with a new pack.
+- Turning the switch off, or pressing "Forget everything on this device", deletes
+  everything Studio stored (both ask first). The pack on screen stays until you close
+  Studio, so you can still export it.
+- Anyone who uses the same browser profile on this device can open Studio and see the
+  pack. Your browser's "clear site data" also deletes it.
+
+IndexedDB is local storage, not network: the Content Security Policy and the service worker
+are unchanged. The code is in
+[`apps/studio/src/state/device-store.ts`](../apps/studio/src/state/device-store.ts) and
+[`device-memory.ts`](../apps/studio/src/state/device-memory.ts).
 
 ## How the code enforces it
 
