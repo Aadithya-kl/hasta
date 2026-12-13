@@ -6,3 +6,7 @@ apps/studio/public/models
 apps/studio/public/wasm
 daemon
 *.hasta
+# Written by hasta-pack, which owns their exact layout (like *.hasta above). CI checks
+# them with "hasta-pack index packs/community --check".
+packs/index.json
+packs/CATALOGUE.md

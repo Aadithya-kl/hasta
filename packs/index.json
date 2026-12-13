@@ -1,0 +1,99 @@
+{
+  "indexVersion": 1,
+  "packs": [
+    {
+      "namespacedId": "hasta/media-controls",
+      "author": "hasta",
+      "authorName": "Hasta examples",
+      "path": "community/hasta/media-controls.hasta",
+      "name": "Media controls",
+      "description": "Control music and video from across the room. Open palm arms for 15 seconds; a fist plays or pauses, swipes skip tracks and change the volume, a peace sign mutes.",
+      "license": "CC-BY-4.0",
+      "schemaVersion": 1,
+      "gestures": [
+        {
+          "id": "open-palm",
+          "label": "Open palm (arm)",
+          "kind": "static"
+        },
+        {
+          "id": "fist",
+          "label": "Fist",
+          "kind": "static"
+        },
+        {
+          "id": "swipe-right",
+          "label": "Swipe right",
+          "kind": "dynamic"
+        },
+        {
+          "id": "swipe-left",
+          "label": "Swipe left",
+          "kind": "dynamic"
+        },
+        {
+          "id": "swipe-up",
+          "label": "Swipe up",
+          "kind": "dynamic"
+        },
+        {
+          "id": "swipe-down",
+          "label": "Swipe down",
+          "kind": "dynamic"
+        },
+        {
+          "id": "peace",
+          "label": "Peace sign",
+          "kind": "static"
+        }
+      ],
+      "adapters": [
+        "os-input"
+      ],
+      "sha256": "d9b5ce92b2892cdeddc81fab3b196849ae95fa5505a246eca6af617850884ba8",
+      "bytes": 192568
+    },
+    {
+      "namespacedId": "hasta/one-hand-presenter",
+      "author": "hasta",
+      "authorName": "Hasta examples",
+      "path": "community/hasta/one-hand-presenter.hasta",
+      "name": "One-hand presenter",
+      "description": "Give a talk without a clicker. Show an open palm to arm, swipe left for the next slide, swipe right to go back. Thumbs up starts the slideshow, a held fist stops it.",
+      "license": "CC-BY-4.0",
+      "schemaVersion": 1,
+      "gestures": [
+        {
+          "id": "open-palm",
+          "label": "Open palm (arm)",
+          "kind": "static"
+        },
+        {
+          "id": "swipe-left",
+          "label": "Swipe left",
+          "kind": "dynamic"
+        },
+        {
+          "id": "swipe-right",
+          "label": "Swipe right",
+          "kind": "dynamic"
+        },
+        {
+          "id": "thumb-up",
+          "label": "Thumbs up",
+          "kind": "static"
+        },
+        {
+          "id": "fist",
+          "label": "Fist",
+          "kind": "static"
+        }
+      ],
+      "adapters": [
+        "presenter"
+      ],
+      "sha256": "61b547add12dd1d4004319a518193091a99c140a0a8448e4911d00f82082a67b",
+      "bytes": 101396
+    }
+  ]
+}
