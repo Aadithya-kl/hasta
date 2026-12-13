@@ -2,7 +2,7 @@
  * Small, valid fixtures for the CLI tests: a pack, a contribution bundle, and a temporary
  * folder laid out like the repository (packs/community/<author>/...).
  */
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -17,6 +17,7 @@ import {
   type ContributionBundle,
   type Pack,
 } from '@hasta/pack';
+import { onTestFinished } from 'vitest';
 
 function landmarks(seed: number): number[] {
   return Array.from({ length: 63 }, (_, i) => (i < 3 ? 0 : quantise(Math.sin(seed * 7 + i))));
@@ -83,9 +84,11 @@ export function sampleBundleText(): string {
   return serializeContribution(sampleBundle());
 }
 
-/** A new empty folder in the system temp folder. */
+/** A new empty folder in the system temp folder, removed when the current test ends. */
 export function tempDir(): string {
-  return mkdtempSync(path.join(tmpdir(), 'hasta-cli-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'hasta-cli-'));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
 }
 
 /** Write files below `root` (paths use `/` and are turned into platform paths). */

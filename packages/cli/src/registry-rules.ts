@@ -124,7 +124,7 @@ export function registryIssues(
   if (place.fileId !== pack.id) {
     issues.push({
       path: 'id',
-      message: `The file name must match the pack id: rename the file to "${pack.id}${PACK_EXTENSION}", or change "id" to "${place.fileId}".`,
+      message: `the file name must match the pack id: rename the file to "${pack.id}${PACK_EXTENSION}", or change "id" to "${place.fileId}".`,
     });
   }
   if (!ALLOWED_LICENCES.includes(pack.license)) {
