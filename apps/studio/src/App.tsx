@@ -24,7 +24,7 @@ const SCREENS = {
 type ScreenId = keyof typeof SCREENS;
 
 export function App() {
-  const { state, runtime } = useStudio();
+  const { state, runtime, memory } = useStudio();
   const [screen, setScreen] = useState<ScreenId>('gestures');
   const mainRef = useRef<HTMLElement>(null);
   const { Component } = SCREENS[screen];
@@ -36,9 +36,12 @@ export function App() {
       .catch((e: unknown) => runtime.log('error', String(e instanceof Error ? e.message : e)));
   });
 
-  // Warn before leaving with gestures that were never exported (Phase 0 keeps them in memory only).
+  // Warn before leaving with gestures that were never exported, unless "remember on this
+  // device" is keeping them (then a warning on every reload would only be noise). If the
+  // pack cannot be kept right now (it does not validate), warn as before.
+  const atRisk = state.dirty && (!memory.remembering || memory.notKept !== null);
   useEffect(() => {
-    if (!state.dirty) return;
+    if (!atRisk) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = t('pack.unsavedWarning');
@@ -46,7 +49,7 @@ export function App() {
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [state.dirty]);
+  }, [atRisk]);
 
   // Load the tracker in the background so the camera starts quickly.
   useEffect(() => {
@@ -74,9 +77,13 @@ export function App() {
         <StatusBar />
         <KillSwitch />
       </header>
+      {/* Always mounted: announces "restored from this device" (or why it was not). */}
+      <p className={memory.startupNotice ? 'notice' : 'visually-hidden'} role="status">
+        {memory.startupNotice}
+      </p>
       {state.dirty && (
-        <p className="unsaved-banner" role="status">
-          {t('pack.unsavedWarning')}{' '}
+        <p className={atRisk ? 'unsaved-banner' : 'unsaved-banner is-kept'} role="status">
+          {atRisk ? t('pack.unsavedWarning') : t('pack.keptWarning')}{' '}
           <button type="button" className="link-button" onClick={() => go('pack')}>
             {t('nav.pack')}
           </button>

@@ -3,7 +3,7 @@ import { useSnapshot, useStudio } from '../state/studio-context';
 
 /** Small status chips. Each has text, not only colour. */
 export function StatusBar() {
-  const { state } = useStudio();
+  const { state, memory } = useStudio();
   const snap = useSnapshot();
   const armedMode = state.pack.activation.mode === 'armed';
   return (
@@ -17,7 +17,12 @@ export function StatusBar() {
       <li className={!armedMode || snap.armed ? 'ok' : ''}>
         {armedMode ? (snap.armed ? t('status.armed') : t('status.disarmed')) : t('status.always')}
       </li>
-      {state.dirty && <li className="warn">{t('status.unsaved')}</li>}
+      {state.dirty &&
+        (memory.remembering ? (
+          <li>{t('status.notExported')}</li>
+        ) : (
+          <li className="warn">{t('status.unsaved')}</li>
+        ))}
     </ul>
   );
 }

@@ -465,6 +465,11 @@ input[type='range'] {
   color: var(--text);
 }
 
+/* Work is kept on this device: a gentle reminder to export, not a warning. */
+.unsaved-banner.is-kept {
+  border-color: var(--border);
+}
+
 /* Status */
 
 .status-bar {

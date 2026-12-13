@@ -43,6 +43,7 @@ describe('PackScreen import', () => {
     await waitFor(() =>
       expect((screen.getByLabelText('Pack name') as HTMLInputElement).value).toMatch(/presenter/i),
     );
-    expect(screen.getByRole('status').textContent).toMatch(/Imported/);
+    const statuses = screen.getAllByRole('status').map((el) => el.textContent);
+    expect(statuses.some((text) => /Imported/.test(text ?? ''))).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 /**
  * Every change to the pack goes through this reducer, so edits are easy to follow and
- * test. The pack lives in memory only (Phase 0); "dirty" means it has changes that
- * have not been exported.
+ * test. "dirty" always means the pack has changes that have not been exported, even
+ * when the opt-in device memory (device-memory.ts) also keeps a copy on this device.
  */
 import type { Activation, Binding, Gesture, Pack } from '@hasta/pack';
 
@@ -12,6 +12,8 @@ export interface PackState {
 
 export type PackAction =
   | { type: 'replace'; pack: Pack }
+  /** A pack restored from this device; `exported` says whether it was exported before. */
+  | { type: 'restore'; pack: Pack; exported: boolean }
   | { type: 'markSaved' }
   | {
       type: 'meta';
@@ -38,6 +40,8 @@ export function packReducer(state: PackState, action: PackAction): PackState {
   switch (action.type) {
     case 'replace':
       return { pack: action.pack, dirty: false };
+    case 'restore':
+      return { pack: action.pack, dirty: !action.exported };
     case 'markSaved':
       return { ...state, dirty: false };
     case 'meta': {

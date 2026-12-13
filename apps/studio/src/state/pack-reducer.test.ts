@@ -26,6 +26,16 @@ describe('packReducer', () => {
     expect(s.dirty).toBe(false);
   });
 
+  it('restore keeps "dirty" meaning "not exported"', () => {
+    const pack = packWith('A');
+    expect(packReducer(start(packWith()), { type: 'restore', pack, exported: false }).dirty).toBe(
+      true,
+    );
+    expect(packReducer(start(packWith()), { type: 'restore', pack, exported: true }).dirty).toBe(
+      false,
+    );
+  });
+
   it('removing a gesture removes its binding and activation references', () => {
     const pack = packWith('Open palm', 'Fist');
     const [open, fist] = pack.gestures.map((g) => g.id) as [string, string];
