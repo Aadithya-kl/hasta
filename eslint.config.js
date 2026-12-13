@@ -14,6 +14,8 @@ export default tseslint.config(
       '**/coverage/**',
       'apps/studio/public/**',
       'daemon/**',
+      // Local tool folders, for example Claude Code worktrees.
+      '.claude/**',
     ],
   },
   js.configs.recommended,
