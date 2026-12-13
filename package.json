@@ -15,10 +15,12 @@
     "fetch-models": "node scripts/fetch-models.mjs",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "pnpm -r run typecheck",
+    "typecheck": "pnpm -r run typecheck && tsc --noEmit -p embedded/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "examples:generate": "HASTA_WRITE_EXAMPLES=1 vitest run scripts/example-packs.test.ts"
+    "examples:generate": "HASTA_WRITE_EXAMPLES=1 vitest run scripts/example-packs.test.ts",
+    "embedded:export": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./embedded/tools/register.mjs embedded/tools/export-pack.ts",
+    "embedded:golden": "HASTA_WRITE_GOLDEN=1 vitest run embedded/golden.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
