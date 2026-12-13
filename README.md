@@ -9,7 +9,7 @@ community owned, and is built for anyone who wants to use a computer without tou
 presenters, cooks with messy hands, people for whom keyboards and mice are tiring or painful,
 and tinkerers.
 
-> **Status: Phase 0 (foundation).** Studio, the recogniser, the pack format and the input
+> **Status: Phase 0 (foundation) done; Phase 1 under way, see the [roadmap](docs/roadmap.md).** Studio, the recogniser, the pack format and the input
 > daemon work end to end. Expect rough edges; see [the Phase 0 report](docs/phase-0-report.md).
 
 ![Hasta Studio: camera with hand points on the left, gesture list on the right](docs/images/studio.png)
