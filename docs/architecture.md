@@ -466,8 +466,10 @@ per-frame updates are batched to one notification every `SNAPSHOT_INTERVAL_MS`
 `activation`, `settings`, `markSaved`). The reducer keeps the pack valid: removing a
 gesture removes its binding and activation references (and switches to `always` if the
 arm gesture goes), and choosing a control gesture drops its binding. An effect pushes
-every new pack into `runtime.setPack()`. `dirty` means unexported changes; Phase 0 keeps
-the pack in memory only, so `App.tsx` warns before the page is closed.
+every new pack into `runtime.setPack()`. `dirty` means unexported changes. The pack lives in memory unless the person opts in to
+"remember on this device" (`state/device-store.ts`, IndexedDB, the pack's `.hasta` text
+only; `state/device-memory.ts` loads it through `parsePack` and saves it after changes).
+`App.tsx` warns before the page is closed when work would be lost.
 
 ### 8.3 Screens and components
 
@@ -529,12 +531,11 @@ that today's code does not paint us into a corner.
   and must go through `parsePack` like any file. Registry metadata could use the pack's
   `extensions` object until a schema version adds real fields.
 - **Dataset contributions, "the Commons" (not built yet).** Opt-in sharing of gesture data,
-  to start with its own consent-focused RFC. It would be a separate, explicit export
+  to start with its own consent-focused RFC ([RFC 0003](rfcs/0003-commons-contributions.md), Phase 2). It would be a separate, explicit export
   step from Studio. It must never be wired into the recognition path, and it must follow
   the rule in [docs/accessibility.md](accessibility.md): no inference or labelling of
   health or ability.
-- **Remember on this device (not built yet).** An opt-in local store using the same pack
-  format; it would hook into `StudioProvider` (load) and the `dirty` flag (save).
+- **Remember on this device (built in Phase 1).** See section 8.2.
 - **Mobile (not built yet).** `@hasta/core` is already platform-free. A mobile app would
   provide its own camera and tracking (implementing the tracker's `Backend` shape, or
   producing `TrackerFrame` objects directly) and its own output instead of the daemon.
