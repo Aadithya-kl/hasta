@@ -213,6 +213,6 @@ describe('false-trigger benchmark (synthetic)', () => {
       expect(armed.dispatched).toBeLessThanOrEqual(always.dispatched);
       expect(hits.correct / hits.total).toBeGreaterThan(0.9);
       expect(hits.wrong / hits.total).toBeLessThan(0.05);
-    });
+    }, 60_000); // 20 simulated minutes per pack: slow CI runners need more than 5 s
   }
 });
