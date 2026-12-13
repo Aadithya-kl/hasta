@@ -45,15 +45,15 @@ Work is split into **lanes**. Each lane has its own maintainers, so no single pe
 bottleneck. A pull request that touches more than one lane needs approval from each lane
 it touches.
 
-| Lane                                  | Covers                                                                                      | Maintainers                          |
-| ------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------ |
-| **Adapters**                          | `adapters/`, `packages/adapter-sdk`, [docs/adapters.md](docs/adapters.md)                   | @Aadithya-kl, seeking co-maintainers |
-| **Gesture packs**                     | `packs/`, `packages/pack`, the `.hasta` format ([RFC 0001](docs/rfcs/0001-pack-format.md))  | @Aadithya-kl, seeking co-maintainers |
-| **Models and recogniser**             | `packages/core` (normalisation, k-NN, DTW), model choice and accuracy work                  | @Aadithya-kl, seeking co-maintainers |
-| **Platforms**                         | `daemon/`, `packages/tracker`, OS input, and later mobile and TinyML ports                  | @Aadithya-kl, seeking co-maintainers |
-| **Localisation**                      | Translations of Studio and the docs                                                         | @Aadithya-kl, seeking co-maintainers |
-| **Design and accessibility research** | `apps/studio` user experience, [docs/accessibility.md](docs/accessibility.md), user studies | @Aadithya-kl, seeking co-maintainers |
-| **Dataset** (coming in Phase 1)       | The opt-in "Commons" of shared gesture data. Not built yet; it will start with an RFC.      | @Aadithya-kl, seeking co-maintainers |
+| Lane                                  | Covers                                                                                             | Maintainers                          |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **Adapters**                          | `adapters/`, `packages/adapter-sdk`, [docs/adapters.md](docs/adapters.md)                          | @Aadithya-kl, seeking co-maintainers |
+| **Gesture packs**                     | `packs/`, `packages/pack`, the `.hasta` format ([RFC 0001](docs/rfcs/0001-pack-format.md))         | @Aadithya-kl, seeking co-maintainers |
+| **Models and recogniser**             | `packages/core` (normalisation, k-NN, DTW), model choice and accuracy work                         | @Aadithya-kl, seeking co-maintainers |
+| **Platforms**                         | `daemon/`, `packages/tracker`, OS input, and later mobile and TinyML ports                         | @Aadithya-kl, seeking co-maintainers |
+| **Localisation**                      | Translations of Studio and the docs                                                                | @Aadithya-kl, seeking co-maintainers |
+| **Design and accessibility research** | `apps/studio` user experience, [docs/accessibility.md](docs/accessibility.md), user studies        | @Aadithya-kl, seeking co-maintainers |
+| **Dataset**                           | The opt-in "Commons" of shared gesture data ([RFC 0003](docs/rfcs/0003-commons-contributions.md)). | @Aadithya-kl, seeking co-maintainers |
 
 Shared files (root config, CI, `docs/protocol.md`, this file) belong to the steering
 group.
