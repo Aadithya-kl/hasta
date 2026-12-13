@@ -777,3 +777,8 @@ details summary {
   padding-left: 0.75rem;
   margin: 1rem 0;
 }
+/* Long labels must not squeeze the box itself. */
+.check input[type='checkbox'],
+.check input[type='radio'] {
+  flex-shrink: 0;
+}
