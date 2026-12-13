@@ -254,6 +254,34 @@ export const en = {
   'common.no': 'No',
   'common.percent': '{value}%',
   'common.ms': '{value} ms',
+  // Contribute to the Commons (RFC 0003)
+  'contrib.heading': 'Contribute to the Commons (optional)',
+  'contrib.intro':
+    'Give samples of your gestures to an open dataset that helps Hasta work for more hands. Studio only saves a file on this computer; nothing is sent. You decide later whether to submit it. See docs/commons.md.',
+  'contrib.open': 'Prepare a contribution…',
+  'contrib.noGestures': 'Record some gestures first.',
+  'contrib.pick': 'Gestures to include',
+  'contrib.gesture': '{label}: {count} samples ({kind})',
+  'contrib.kind.static': 'hand shape',
+  'contrib.kind.dynamic': 'movement',
+  'contrib.concept': 'What is it meant to be?',
+  'contrib.license': 'Licence',
+  'contrib.license.cc0': 'CC0: anyone may use the samples, no credit needed (recommended)',
+  'contrib.license.ccby': 'CC BY 4.0: users must credit a name you choose',
+  'contrib.attribution': 'Name to credit (can be a nickname)',
+  'contrib.consent': 'Please read and tick each statement',
+  'contrib.preview': 'What the file will contain',
+  'contrib.previewEmpty': 'No gestures chosen yet.',
+  'contrib.previewLine':
+    '{count} samples of “{concept}” ({kind}), as normalised hand-point numbers',
+  'contrib.previewCc0': 'Licence CC0, no name',
+  'contrib.previewCcby': 'Licence CC BY 4.0, credited to “{name}”',
+  'contrib.previewNever':
+    'Never included: pictures, your gesture names, pack name, author name, notes, actions, dates, or anything about this device.',
+  'contrib.save': 'Save contribution file',
+  'contrib.notReady': 'Choose at least one gesture and tick every statement to save.',
+  'contrib.saved':
+    'Saved. Your contribution id is {id}. Keep it: you need it to ask for removal later.',
 } as const;
 
 export type MessageKey = keyof typeof en;

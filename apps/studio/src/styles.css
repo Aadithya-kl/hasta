@@ -757,3 +757,23 @@ details summary {
     border: 2px solid CanvasText;
   }
 }
+
+/* Contribute to the Commons */
+.contrib-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.contrib-list li {
+  display: grid;
+  gap: 0.25rem;
+}
+.check.consent {
+  align-items: flex-start;
+}
+.contrib-preview {
+  border-left: 4px solid var(--accent);
+  padding-left: 0.75rem;
+  margin: 1rem 0;
+}
