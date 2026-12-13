@@ -248,6 +248,13 @@ export const en = {
   'log.disarmed.kill': 'Disarmed (actions stopped)',
   'log.error': 'Could not run “{label}”: {message}',
 
+  // Phones and tablets (RFC 0004 §2)
+  'camera.facing': 'Which camera',
+  'camera.facing.user': 'Front camera',
+  'camera.facing.environment': 'Back camera',
+  'camera.facing.help':
+    'Use the back camera with your hand in front of the phone, seen as you see it.',
+
   'common.close': 'Close',
   'common.cancel': 'Cancel',
   'common.yes': 'Yes',

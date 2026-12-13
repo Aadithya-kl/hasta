@@ -42,6 +42,9 @@ files a person can read, and through public pull requests a person can review.
 - **Studio as an installable Progressive Web App:** a manifest, icons, offline cache,
   layouts that work on phones and tablets, front and back camera switching, and touch
   targets. This lets people record, test and share packs on a phone.
+  **Status: built (step 1 of [RFC 0004](rfcs/0004-mobile.md)).** Checked with emulated
+  phones and tablets in Chromium (Pixel 7, iPad Mini, 360 px wide); not yet checked on
+  real devices: see [testing-mobile.md](testing-mobile.md).
 - RFC 0004: native mobile control (for example an Android accessibility service, or a
   phone acting as a camera for the desktop daemon), including the security model for
   anything beyond `127.0.0.1`. Design only in this phase.

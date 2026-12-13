@@ -104,14 +104,15 @@ export function App() {
           ))}
         </ul>
       </nav>
+      {/* DOM order is camera, screen, activity: the reading and focus order, and the
+          one-column order on phones. On wide screens the grid puts the activity log
+          under the camera, beside the screen (styles.css). */}
       <div className="layout">
-        <div className="side">
-          <CameraPanel />
-          <ActivityLog />
-        </div>
+        <CameraPanel />
         <main id="main" ref={mainRef} tabIndex={-1} className="content">
           <Component />
         </main>
+        <ActivityLog />
       </div>
     </div>
   );

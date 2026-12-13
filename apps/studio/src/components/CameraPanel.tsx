@@ -1,14 +1,26 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { HAND_CONNECTIONS } from '@hasta/core';
-import { listCameras } from '@hasta/tracker';
+import { listCameras, type CameraFacing } from '@hasta/tracker';
 import { t } from '../i18n';
 import { useSnapshot, useStudio } from '../state/studio-context';
 import { Meter } from './Meter';
 
+/** Phones and tablets have a front and a back camera; desktops usually one webcam. */
+function isTouchDevice(): boolean {
+  return (
+    typeof navigator !== 'undefined' &&
+    (navigator.maxTouchPoints > 0 ||
+      (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches))
+  );
+}
+
+const FACINGS: CameraFacing[] = ['user', 'environment'];
+
 /**
- * The camera picture with the tracked hand drawn on top. The video is mirrored with CSS
- * so it looks like a mirror; landmarks already arrive in this "selfie view".
- * Nothing here reads pixels from the video.
+ * The camera picture with the tracked hand drawn on top. The front camera's video is
+ * mirrored with CSS so it looks like a mirror; the back camera's is not, because it
+ * shows the hand as the person sees it. Overlay points arrive in the same view as the
+ * picture (see packages/tracker/src/convert.ts). Nothing here reads pixels from the video.
  */
 export function CameraPanel() {
   const { runtime, state } = useStudio();
@@ -17,8 +29,11 @@ export function CameraPanel() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [cameras, setCameras] = useState<Array<{ deviceId: string; label: string }>>([]);
   const [deviceId, setDeviceId] = useState('');
+  const [facing, setFacing] = useState<CameraFacing>('user');
   const [overlay, setOverlay] = useState(true);
   const selectId = useId();
+  const facingHelpId = useId();
+  const [touch] = useState(isTouchDevice);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -58,16 +73,28 @@ export function CameraPanel() {
     });
   }, [runtime, overlay]);
 
+  // Listing cameras never asks for permission; labels appear once the camera is allowed.
   useEffect(() => {
-    if (snap.camera === 'on')
+    if (snap.camera === 'on' || snap.camera === 'off')
       void listCameras()
         .then(setCameras)
         .catch(() => setCameras([]));
   }, [snap.camera]);
 
-  const start = () => {
-    if (videoRef.current) void runtime.startCamera(videoRef.current, deviceId || undefined);
+  const startWith = (options: { deviceId?: string; facing?: CameraFacing }) => {
+    if (videoRef.current) void runtime.startCamera(videoRef.current, options);
   };
+  const start = () => startWith(deviceId ? { deviceId } : { facing });
+  const chooseFacing = (next: CameraFacing) => {
+    setFacing(next);
+    setDeviceId('');
+    if (snap.camera === 'on' || snap.camera === 'error') startWith({ facing: next });
+  };
+  const showFacing = cameras.length > 1 || touch;
+  // A camera picked by name may face either way: while it runs, show what the browser
+  // reports. Only the front camera's picture is mirrored.
+  const shownFacing = snap.camera === 'on' ? snap.cameraFacing : facing;
+  const mirrored = shownFacing === 'user';
 
   const best = snap.staticDecision?.best ?? null;
   const bestLabel = best
@@ -85,7 +112,7 @@ export function CameraPanel() {
       <div className="video-frame">
         <video
           ref={videoRef}
-          className="video"
+          className={mirrored ? 'video is-mirrored' : 'video'}
           muted
           playsInline
           aria-label={t('camera.videoLabel')}
@@ -117,6 +144,29 @@ export function CameraPanel() {
             {t('camera.start')}
           </button>
         )}
+        {showFacing && (
+          <fieldset className="field inline facing" aria-describedby={facingHelpId}>
+            <legend>{t('camera.facing')}</legend>
+            <div className="segmented">
+              {FACINGS.map((f) => (
+                <label key={f} className="radio">
+                  <input
+                    type="radio"
+                    name={`${facingHelpId}-facing`}
+                    value={f}
+                    checked={shownFacing === f}
+                    disabled={snap.camera === 'starting'}
+                    onChange={() => chooseFacing(f)}
+                  />
+                  {t(f === 'user' ? 'camera.facing.user' : 'camera.facing.environment')}
+                </label>
+              ))}
+            </div>
+            <p id={facingHelpId} className="hint">
+              {t('camera.facing.help')}
+            </p>
+          </fieldset>
+        )}
         {cameras.length > 1 && (
           <div className="field inline">
             <label htmlFor={selectId}>{t('camera.choose')}</label>
@@ -124,9 +174,9 @@ export function CameraPanel() {
               id={selectId}
               value={deviceId}
               onChange={(e) => {
-                setDeviceId(e.currentTarget.value);
-                if (videoRef.current)
-                  void runtime.startCamera(videoRef.current, e.currentTarget.value || undefined);
+                const id = e.currentTarget.value;
+                setDeviceId(id);
+                startWith(id ? { deviceId: id } : { facing });
               }}
             >
               <option value="">{t('camera.default')}</option>

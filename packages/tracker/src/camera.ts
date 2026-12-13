@@ -2,6 +2,7 @@
  * Opening the webcam. The stream is attached to a <video> element on this page and
  * nowhere else: nothing here records, stores or uploads it.
  */
+import type { CameraFacing } from './convert';
 
 export type CameraErrorKind =
   'not-allowed' | 'not-found' | 'in-use' | 'insecure-context' | 'unknown';
@@ -48,13 +49,24 @@ export class CameraError extends Error {
 
 export interface CameraHandle {
   stream: MediaStream;
+  /**
+   * Which way the camera faces: what the browser reports for the track, else what was
+   * asked for, else 'user' (desktop webcams usually report nothing and face the user).
+   * Pass it to `tracker.start()` so landmarks keep the selfie convention.
+   */
+  facing: CameraFacing;
   /** Stop the camera (the light goes off) and detach it from the video element. */
   stop(): void;
 }
 
 export interface OpenCameraOptions {
-  /** A deviceId from {@link listCameras}. Default: the front ("user") camera. */
+  /** A deviceId from {@link listCameras}. Takes precedence over `facingMode`. */
   deviceId?: string;
+  /**
+   * Front ('user', the default) or back ('environment') camera. A preference, not a
+   * requirement: a computer with one webcam still opens it.
+   */
+  facingMode?: CameraFacing;
   /** Ideal width in pixels, default 640. */
   width?: number;
   /** Ideal height in pixels, default 480. */
@@ -79,7 +91,9 @@ export async function openCamera(
   const constraints: MediaTrackConstraints = {
     width: { ideal: opts.width ?? 640 },
     height: { ideal: opts.height ?? 480 },
-    ...(opts.deviceId ? { deviceId: { exact: opts.deviceId } } : { facingMode: 'user' }),
+    ...(opts.deviceId
+      ? { deviceId: { exact: opts.deviceId } }
+      : { facingMode: opts.facingMode ?? 'user' }),
   };
 
   let stream: MediaStream;
@@ -103,7 +117,18 @@ export async function openCamera(
     stop();
     throw CameraError.from(err);
   }
-  return { stream, stop };
+  return { stream, stop, facing: reportedFacing(stream, opts) };
+}
+
+/** See {@link CameraHandle.facing}. */
+export function reportedFacing(
+  stream: Pick<MediaStream, 'getVideoTracks'>,
+  opts: Pick<OpenCameraOptions, 'deviceId' | 'facingMode'> = {},
+): CameraFacing {
+  const reported = stream.getVideoTracks()[0]?.getSettings?.().facingMode;
+  if (reported === 'user' || reported === 'environment') return reported;
+  // 'left' / 'right' (side cameras) or nothing: fall back to what was asked for.
+  return opts.deviceId ? 'user' : (opts.facingMode ?? 'user');
 }
 
 /** The cameras on this device. Labels are empty until the user has allowed the camera once. */

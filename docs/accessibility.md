@@ -42,9 +42,11 @@ Legend: **Yes** = done and verified; **Partly** = done with known gaps; **No** =
 - Checkboxes and radio buttons are drawn at 1.35rem but sit inside a label that is at
   least 44 px tall and is itself clickable.
 - The Stop and Resume buttons (`.btn-kill`, `.btn-resume`) and the main recording and
-  export buttons (`.btn-large`) are 56 px tall.
+  export buttons (`.btn-large`) are 56 px tall (Stop and Resume are 48 px in the narrow
+  phone header, so they fit next to the title).
 - The Playwright check found no visible interactive element smaller than 44 x 44 px on any
-  screen, with or without the camera running.
+  screen, with or without the camera running. Since Phase 3 it also runs with emulated
+  phones and tablets (Pixel 7, iPad Mini, 360 px and 320 px wide); see section 2.14.
 
 ### 2.2 Keyboard navigation and focus management: Yes
 
@@ -173,7 +175,9 @@ does not send actions unless "Also run the actions while testing" is ticked.
 
 - `KillSwitch.tsx` is always in the header: a large red "Stop all actions" button (56 px
   tall), and the **Esc** key anywhere in Studio (a capture-phase `keydown` listener on
-  `window`).
+  `window`). Below 900 px wide the header sticks to the top of the screen, so the button
+  is always reachable while scrolling (unless the screen is shorter than 500 px, where a
+  sticky header would cover the page).
 - Stopping kills the recogniser and, when connected, the daemon. Resuming always needs a
   deliberate click on "Resume actions"; no key resumes, so a held or bumped key cannot
   restart actions.
@@ -191,6 +195,29 @@ does not send actions unless "Also run the actions while testing" is ticked.
   makes it.
 - Hasta reports the person's real (anatomical) hand, not the mirrored picture's, so
   "left hand only" means your left hand.
+
+### 2.14 Phones, tablets and touch: Partly (emulated only)
+
+- **One column below 900 px:** the camera comes first, then the current screen, then the
+  activity log. This is also the DOM order, so reading and focus order match what is on
+  screen at every width. On wide screens CSS grid places the activity log under the
+  camera instead.
+- **Kill switch:** in a sticky header next to the title (section 2.12). The "Esc" hint is
+  hidden on touch screens without a keyboard (`hover: none` and `pointer: coarse`); the
+  button keeps `aria-keyshortcuts`.
+- **No sideways scrolling:** checked on every screen at 320 px (1280 px at 400% zoom),
+  360 px, 412 px (Pixel 7) and 768 px (iPad Mini). The section buttons wrap onto more
+  lines instead of hiding.
+- **Safe areas:** `viewport-fit=cover` with `env(safe-area-inset-*)` padding keeps
+  controls clear of notches, rounded corners and the home indicator.
+- **Front and back camera:** a labelled radio group ("Which camera") with a hint, shown
+  on touch devices and wherever the browser reports more than one camera. The picture is
+  mirrored only for the front camera; gestures and "left hand"/"right hand" mean the same
+  with both cameras.
+- **Installed app:** the manifest uses `display: standalone`, so the browser's own
+  controls disappear. Studio's controls do not depend on them.
+- **Not yet checked on real devices or with TalkBack or VoiceOver on iOS.** Run
+  [testing-mobile.md](testing-mobile.md).
 
 ## 3. The rule: no inference about health or ability
 
@@ -245,9 +272,11 @@ Still open:
    - screen readers: NVDA, JAWS, Narrator, VoiceOver (macOS or iOS), TalkBack, Orca;
    - speech input: Dragon, Voice Control;
    - switch access or eye-gaze systems;
-   - zoom at 200% and 400% (the layout switches to one column below 900 px, but this is
-     untested);
-   - any browser other than Chromium.
+   - zoom at 200% and 400% on real browsers (the layout switches to one column below
+     900 px; an emulated 320 x 200 px viewport, which is 1280 x 800 at 400%, has no
+     sideways scrolling, but this is not a substitute for real zoom testing);
+   - any browser other than Chromium (real phones and tablets included: so far only
+     emulated in Chromium, see [testing-mobile.md](testing-mobile.md)).
 
    User studies with disabled people have not started. This is good first issue 20 and
    part of the Windows checklist in [testing-windows.md](testing-windows.md).

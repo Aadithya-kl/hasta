@@ -5,17 +5,29 @@
  * frames are skipped rather than queued, so latency stays low on slow machines.
  */
 import type { Backend } from './backend';
-import { toTrackerHands } from './convert';
+import { toTrackerHands, type CameraFacing } from './convert';
 import { createMainBackend } from './main-backend';
 import { resolveConfig } from './options';
 import type { LandmarkerConfig, TrackerOptions, TrackerResult } from './options';
 import { FpsMeter, nextTimestamp } from './stats';
 import { createWorkerBackend } from './worker-backend';
 
+export interface TrackStartOptions {
+  /**
+   * Which way the camera faces (see `CameraHandle.facing`). Default 'user'. Landmarks
+   * follow RFC 0001 §8.1 for both; see the back-camera notes in convert.ts.
+   */
+  facing?: CameraFacing;
+}
+
 export interface Tracker {
   readonly mode: 'worker' | 'main';
   /** Begin processing frames from a playing <video>. Calls onResult for every processed frame. */
-  start(video: HTMLVideoElement, onResult: (r: TrackerResult) => void): void;
+  start(
+    video: HTMLVideoElement,
+    onResult: (r: TrackerResult) => void,
+    options?: TrackStartOptions,
+  ): void;
   /** Stop the loop. You can call start() again afterwards. */
   stop(): void;
   /** Free the model and terminate the worker. The tracker cannot be used afterwards. */
@@ -59,13 +71,18 @@ class FrameLoop implements Tracker {
     return this.backend.mode;
   }
 
-  start(video: HTMLVideoElement, onResult: (r: TrackerResult) => void): void {
+  start(
+    video: HTMLVideoElement,
+    onResult: (r: TrackerResult) => void,
+    options: TrackStartOptions = {},
+  ): void {
     if (this.disposed) throw new Error('This tracker has been disposed.');
     this.stop();
     const generation = this.generation;
+    const facing = options.facing ?? 'user';
     this.lastVideoTime = -1;
     this.fps.reset();
-    this.schedule(video, () => this.tick(video, onResult, generation));
+    this.schedule(video, () => this.tick(video, onResult, generation, facing));
   }
 
   stop(): void {
@@ -96,9 +113,10 @@ class FrameLoop implements Tracker {
     video: HTMLVideoElement,
     onResult: (r: TrackerResult) => void,
     generation: number,
+    facing: CameraFacing,
   ): void {
     if (generation !== this.generation) return;
-    this.schedule(video, () => this.tick(video, onResult, generation));
+    this.schedule(video, () => this.tick(video, onResult, generation, facing));
 
     // Skip: a frame is still being processed, the video has no picture yet, or this
     // is the same frame as last time.
@@ -116,7 +134,7 @@ class FrameLoop implements Tracker {
       .detect(video, timestamp)
       .then(({ result, inferenceMs }) => {
         if (generation !== this.generation) return;
-        const { hands, display } = toTrackerHands(result, videoWidth, videoHeight);
+        const { hands, display } = toTrackerHands(result, videoWidth, videoHeight, facing);
         const stats = { fps: this.fps.tick(timestamp), inferenceMs, mode: this.mode };
         try {
           onResult({ timestamp, hands, display, stats });
