@@ -82,13 +82,13 @@ operating system, location or pack name.
 
 Each sample is one template from the person's pack:
 
-| Field        | Type                             | Meaning                                                                                        |
-| ------------ | -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `concept`    | string from the vocabulary below | What the gesture is meant to be. Chosen by the person in Studio.                               |
-| `kind`       | `"static"` or `"dynamic"`        | Hand shape or movement.                                                                        |
-| `handedness` | `"left"`, `"right"` or `"any"`   | As recorded in the pack.                                                                       |
-| `landmarks`  | 63 numbers                       | Static samples only. Same rules as a pack template.                                            |
-| `frames`     | array of `{ t, landmarks }`      | Dynamic samples only. Same rules as a pack template. `t` is milliseconds from the first frame. |
+| Field        | Type                               | Meaning                                                                                        |
+| ------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `concept`    | string from the vocabulary below   | What the gesture is meant to be. Chosen by the person in Studio.                               |
+| `kind`       | `"static"` or `"dynamic"`          | Hand shape or movement.                                                                        |
+| `handedness` | `"left"`, `"right"` or `"any"`     | As recorded in the pack.                                                                       |
+| `landmarks`  | 63 numbers                         | Static samples only. Same rules as a pack template.                                            |
+| `frames`     | array of `{ t, wrist, landmarks }` | Dynamic samples only. Same rules as a pack template. `t` is milliseconds from the first frame. |
 
 The gesture's own **label is not copied**: people name gestures in their own words,
 and a name like "my bad-wrist swipe" would say more than the person intended. The

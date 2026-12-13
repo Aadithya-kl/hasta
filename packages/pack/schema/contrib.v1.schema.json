@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hasta:schema:contrib:v1",
+  "title": "Hasta Commons contribution bundle, version 1",
+  "description": "An opt-in contribution of normalised hand landmarks with a consent record. See docs/rfcs/0003-commons-contributions.md. There is deliberately no field for images, names of gestures, dates, devices or free text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schemaVersion",
+    "contributionId",
+    "license",
+    "attribution",
+    "consent",
+    "normalisation",
+    "recorder",
+    "samples"
+  ],
+  "properties": {
+    "format": {
+      "const": "hasta-contrib"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "contributionId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "license": {
+      "enum": ["CC0-1.0", "CC-BY-4.0"]
+    },
+    "attribution": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "statements"],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "statements": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/slug"
+          }
+        }
+      }
+    },
+    "normalisation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "mirror"],
+      "properties": {
+        "method": {
+          "const": "wrist-palm-v1"
+        },
+        "mirror": {
+          "type": "boolean"
+        }
+      }
+    },
+    "recorder": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+/[0-9A-Za-z.+-]+$",
+      "maxLength": 60
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/sample"
+      }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "coord": {
+      "type": "number",
+      "minimum": -10,
+      "maximum": 10
+    },
+    "landmarks": {
+      "type": "array",
+      "minItems": 63,
+      "maxItems": 63,
+      "items": {
+        "$ref": "#/$defs/coord"
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "wrist", "landmarks"],
+      "properties": {
+        "t": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600000
+        },
+        "wrist": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -50,
+            "maximum": 50
+          }
+        },
+        "landmarks": {
+          "$ref": "#/$defs/landmarks"
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": ["concept", "kind", "handedness"],
+      "properties": {
+        "concept": {
+          "$ref": "#/$defs/slug"
+        },
+        "kind": {
+          "enum": ["static", "dynamic"]
+        },
+        "handedness": {
+          "enum": ["left", "right", "any"]
+        },
+        "landmarks": {
+          "$ref": "#/$defs/landmarks"
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 120,
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "static"
+          }
+        }
+      },
+      "then": {
+        "required": ["landmarks"],
+        "properties": {
+          "concept": true,
+          "kind": true,
+          "handedness": true,
+          "landmarks": true
+        },
+        "additionalProperties": false
+      },
+      "else": {
+        "required": ["frames"],
+        "properties": {
+          "concept": true,
+          "kind": true,
+          "handedness": true,
+          "frames": true
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

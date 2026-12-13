@@ -218,7 +218,11 @@ const TYPE_NAMES: Record<string, string> = {
   null: 'null',
 };
 
-function messageFor(error: ErrorObject, root: unknown): { path: string; message: string } | null {
+function messageFor(
+  error: ErrorObject,
+  root: unknown,
+  extraFieldHint = '(check the spelling; experiments go in "extensions")',
+): { path: string; message: string } | null {
   const found = valueAt(error.instancePath, root);
   const path = readablePath(error.instancePath, root);
   const p = error.params as Record<string, unknown>;
@@ -230,7 +234,7 @@ function messageFor(error: ErrorObject, root: unknown): { path: string; message:
     case 'additionalProperties':
       return {
         path: field(p.additionalProperty),
-        message: 'is not a known field (check the spelling; experiments go in "extensions")',
+        message: `is not a known field ${extraFieldHint}`,
       };
     case 'type': {
       const wanted = String(p.type)
@@ -313,13 +317,26 @@ function messageFor(error: ErrorObject, root: unknown): { path: string; message:
   }
 }
 
-function formatAjvErrors(errors: ErrorObject[], root: unknown): PackIssue[] {
+/** Options for reusing the readable-error formatter with other schemas (bundles). */
+export interface SchemaErrorOptions {
+  /** Message when Ajv gave nothing usable. */
+  fallback?: string;
+  /** Added after "is not a known field". */
+  extraFieldHint?: string;
+}
+
+/** @internal Turn Ajv errors into readable issues. Used by the bundle validator too. */
+export function formatAjvErrors(
+  errors: ErrorObject[],
+  root: unknown,
+  options: SchemaErrorOptions = {},
+): PackIssue[] {
   // A nullable slug (`oneOf: [slug, null]`) reports "must be text" and "must be null"
   // for one mistake. Keep the first error per location and keyword family.
   const seen = new Set<string>();
   const issues: PackIssue[] = [];
   for (const error of errors) {
-    const issue = messageFor(error, root);
+    const issue = messageFor(error, root, options.extraFieldHint);
     if (!issue) continue;
     const key = `${issue.path}|${error.keyword === 'type' ? 'type' : issue.message}`;
     if (seen.has(key)) continue;
@@ -328,7 +345,10 @@ function formatAjvErrors(errors: ErrorObject[], root: unknown): PackIssue[] {
     if (issues.length >= MAX_REPORTED_ISSUES) break;
   }
   if (issues.length === 0) {
-    issues.push({ path: '', message: 'the file does not match the pack format' });
+    issues.push({
+      path: '',
+      message: options.fallback ?? 'the file does not match the pack format',
+    });
   }
   return issues;
 }
