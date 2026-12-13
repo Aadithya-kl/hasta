@@ -33,6 +33,7 @@ import {
   createTracker,
   openCamera,
   CameraError,
+  type CameraFacing,
   type CameraHandle,
   type Tracker,
   type TrackerResult,
@@ -60,6 +61,8 @@ export interface FiredInfo {
 export interface Snapshot {
   camera: CameraState;
   cameraError: string | null;
+  /** Which way the running (or last) camera faces. The preview is mirrored only for 'user'. */
+  cameraFacing: CameraFacing;
   fps: number;
   inferenceMs: number;
   trackerMode: 'worker' | 'main' | null;
@@ -111,6 +114,7 @@ export class Runtime {
     this.state = {
       camera: 'off',
       cameraError: null,
+      cameraFacing: 'user',
       fps: 0,
       inferenceMs: 0,
       trackerMode: null,
@@ -205,18 +209,29 @@ export class Runtime {
     return this.trackerPromise;
   }
 
-  async startCamera(video: HTMLVideoElement, deviceId?: string): Promise<void> {
+  /**
+   * Start a camera: a specific `deviceId` from the picker, or else the front ('user') or
+   * back ('environment') camera. The tracker is told which way the camera faces, so
+   * landmarks keep the selfie convention of RFC 0001 §8.1 with either camera.
+   */
+  async startCamera(
+    video: HTMLVideoElement,
+    options: { deviceId?: string; facing?: CameraFacing } = {},
+  ): Promise<void> {
     this.stopCamera();
     this.update({ camera: 'starting', cameraError: null });
     try {
       const [tracker, camera] = await Promise.all([
         this.preloadTracker(),
-        openCamera(video, deviceId ? { deviceId } : {}),
+        openCamera(video, {
+          ...(options.deviceId ? { deviceId: options.deviceId } : {}),
+          facingMode: options.facing ?? 'user',
+        }),
       ]);
       this.tracker = tracker;
       this.camera = camera;
-      tracker.start(video, (result) => this.handleFrame(result));
-      this.update({ camera: 'on', trackerMode: tracker.mode });
+      tracker.start(video, (result) => this.handleFrame(result), { facing: camera.facing });
+      this.update({ camera: 'on', trackerMode: tracker.mode, cameraFacing: camera.facing });
     } catch (error) {
       this.trackerPromise = null;
       this.camera?.stop();

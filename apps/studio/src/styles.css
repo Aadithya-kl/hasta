@@ -155,7 +155,8 @@ pre {
 .app {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
 }
 
 .app-header {
@@ -206,17 +207,157 @@ pre {
 .layout {
   display: grid;
   grid-template-columns: minmax(320px, 520px) 1fr;
+  grid-template-rows: auto 1fr;
   gap: 1.25rem;
   align-items: start;
 }
 
+.layout > * {
+  min-width: 0;
+}
+
+/* Wide screens: camera and activity on the left, the current screen on the right. */
+.layout > .camera-panel {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.layout > .activity {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.layout > .content {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/*
+ * Phones and tablets (RFC 0004 §2): one column, the camera at the top so the hand stays
+ * in view, the kill switch in a header that stays on screen, and nothing wider than the
+ * screen. Safe-area insets keep controls clear of notches and rounded corners.
+ */
 @media (max-width: 900px) {
+  .app {
+    padding: 0 max(0.75rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
+  }
+
+  .app-header {
+    gap: 0.5rem 0.75rem;
+    margin: 0 calc(-1 * max(0.75rem, env(safe-area-inset-right))) 0
+      calc(-1 * max(0.75rem, env(safe-area-inset-left)));
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.5rem
+      max(0.75rem, env(safe-area-inset-left));
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand h1 {
+    font-size: 1.3rem;
+  }
+
+  /* Title and kill switch on the first row, status chips below: a short sticky header. */
+  .app-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .app-header .killswitch {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* When stopped, the message and the Resume button get the full width. */
+  .app-header .killswitch.is-stopped {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .app-header .status-bar {
+    grid-column: 1 / -1;
+    gap: 0.35rem;
+  }
+
+  .app-header .status-bar li {
+    font-size: 0.8rem;
+    padding: 0 0.5rem;
+  }
+
+  .app-header .btn-kill,
+  .app-header .btn-resume {
+    min-height: 48px;
+    padding: 0.5rem 1rem;
+  }
+
+  /* Camera first, then the screen, then the activity log (the DOM order). */
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 1rem;
+  }
+
+  .layout > .camera-panel,
+  .layout > .activity,
+  .layout > .content {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .content {
+    padding: 1rem;
+  }
+
+  /* Keep the picture to under half of a phone screen, so the recorder's buttons fit below. */
+  .video-frame {
+    max-height: 45svh;
+    max-width: calc(45svh * 4 / 3);
+    margin: 0 auto;
+  }
+
+  .app-nav ul {
+    margin: 0.75rem 0;
+  }
+
+  .app-nav button {
+    padding: 0.5rem 0.9rem;
   }
 }
 
-.side,
+/* The header (with the kill switch) stays on screen while scrolling, unless the screen is
+   too short for that (landscape phones, or zoomed to 400%): then it would cover the page. */
+@media (max-width: 900px) and (min-height: 500px) {
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}
+
+@media (max-width: 600px) {
+  /* The tagline repeats what the privacy note under the camera says. */
+  .tagline {
+    display: none;
+  }
+
+  .card {
+    padding: 0.85rem;
+  }
+
+  .input-with-button,
+  .inline-form {
+    flex-wrap: wrap;
+  }
+}
+
+/* No keyboard on most touch screens: the "Esc" hint is noise there. */
+@media (hover: none) and (pointer: coarse) {
+  .btn-kill kbd {
+    display: none;
+  }
+}
+
 .content {
   display: grid;
   gap: 1rem;
@@ -524,7 +665,11 @@ input[type='range'] {
 
 .video {
   object-fit: fill;
-  /* Mirror the picture: landmarks already arrive in this selfie view. */
+}
+
+/* The front camera's picture is mirrored (selfie view); the back camera's is not.
+   Overlay points already arrive in the same view as the picture. */
+.video.is-mirrored {
   transform: scaleX(-1);
 }
 
@@ -545,6 +690,29 @@ input[type='range'] {
   gap: 0.75rem;
   align-items: end;
   margin-top: 0.75rem;
+}
+
+/* Front / back camera: two radio buttons that look like one switch. */
+.facing .segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.facing .radio {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0 0.85rem;
+  background: var(--surface);
+}
+
+.facing .radio:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.facing .hint {
+  max-width: 28rem;
 }
 
 .stats {
